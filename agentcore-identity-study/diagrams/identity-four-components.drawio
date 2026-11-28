@@ -1,58 +1,22 @@
-<mxfile host="app.diagrams.net">
-  <diagram id="fc1" name="Four components">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1450" pageHeight="760">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="title" value="&lt;b&gt;AgentCore Identity: the four components and the boundary of each&lt;/b&gt;" style="text;html=1;fontSize=18;align=left;" vertex="1" parent="1">
-          <mxGeometry x="20" y="10" width="1000" height="30" as="geometry" />
-        </mxCell>
-        <mxCell id="caller" value="&lt;b&gt;Caller&lt;/b&gt;&lt;br&gt;user or app with a JWT from the IdP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="20" y="200" width="120" height="80" as="geometry" />
-        </mxCell>
-        <mxCell id="authz" value="&lt;b&gt;1. AUTHORIZER&lt;/b&gt; (inbound)&lt;br&gt;Checks the JWT: signature, iss, aud or client_id, scope, custom claims. Output: yes or no.&lt;br&gt;&lt;i&gt;Boundary: decides who may invoke. Grants no outbound access.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
-          <mxGeometry x="190" y="130" width="220" height="200" as="geometry" />
-        </mxCell>
-        <mxCell id="dir" value="&lt;b&gt;2. WORKLOAD IDENTITY DIRECTORY&lt;/b&gt;&lt;br&gt;One identity per agent. Issues the workload access token: agent + user (iss + sub).&lt;br&gt;&lt;i&gt;Boundary: names the agent and mints the token. Stores no secrets. Token is AWS-signed and works only on AgentCore services.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
-          <mxGeometry x="460" y="130" width="230" height="200" as="geometry" />
-        </mxCell>
-        <mxCell id="agent" value="&lt;b&gt;Agent code&lt;/b&gt; (Runtime or self-hosted)&lt;br&gt;Holds only the workload access token. Never the stored secret." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
-          <mxGeometry x="460" y="380" width="230" height="80" as="geometry" />
-        </mxCell>
-        <mxCell id="vault" value="&lt;b&gt;3. TOKEN VAULT&lt;/b&gt;&lt;br&gt;Unlocked only by a workload access token and an IAM allow on four ARNs. Runs the OAuth grant flows for you." style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="740" y="100" width="390" height="370" as="geometry" />
-        </mxCell>
-        <mxCell id="prov" value="&lt;b&gt;4. RESOURCE CREDENTIAL PROVIDER&lt;/b&gt; (lives in the vault)&lt;br&gt;OAuth2 2LO or 3LO, or API key. Holds the client ID and secret or the key.&lt;br&gt;&lt;i&gt;Boundary: one provider per target service. IAM on the agent role decides which providers it may use.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="760" y="170" width="350" height="110" as="geometry" />
-        </mxCell>
-        <mxCell id="stored" value="&lt;b&gt;Stored user tokens&lt;/b&gt; (3LO)&lt;br&gt;Keyed by workload identity + iss + sub. Consent happens once." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="760" y="300" width="350" height="60" as="geometry" />
-        </mxCell>
-        <mxCell id="sm" value="&lt;b&gt;AWS Secrets Manager&lt;/b&gt; secret in your account backs each provider. Encryption: TLS in transit, KMS at rest (customer key: verify in docs)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="760" y="380" width="350" height="70" as="geometry" />
-        </mxCell>
-        <mxCell id="ext" value="&lt;b&gt;Third-party API&lt;/b&gt;&lt;br&gt;Google, Slack, GitHub...&lt;br&gt;Receives the OAuth token or API key." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1200" y="195" width="200" height="90" as="geometry" />
-        </mxCell>
-        <mxCell id="e1" value="JWT" style="endArrow=classic;html=1;" edge="1" parent="1" source="caller" target="authz">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e2" value="yes" style="endArrow=classic;html=1;" edge="1" parent="1" source="authz" target="dir">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e3" value="workload token" style="endArrow=classic;html=1;" edge="1" parent="1" source="dir" target="agent">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e4" value="token unlocks vault" style="endArrow=classic;html=1;" edge="1" parent="1" source="agent" target="vault">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e5" value="OAuth token / key" style="endArrow=classic;html=1;" edge="1" parent="1" source="prov" target="ext">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="bounds" value="&lt;b&gt;Boundaries in one line each&lt;/b&gt;&lt;br&gt;&lt;b&gt;Authorizer&lt;/b&gt;: proves who the caller is and whether they may invoke. It never touches third-party credentials.&lt;br&gt;&lt;b&gt;Directory&lt;/b&gt;: proves which agent this is and binds it to the user. The token it issues is useless outside AgentCore.&lt;br&gt;&lt;b&gt;Token vault&lt;/b&gt;: releases credentials only to a valid workload token plus IAM. It does not decide whether the third party accepts them.&lt;br&gt;&lt;b&gt;Credential provider&lt;/b&gt;: holds one service's secret. It does not bind to a workload identity by itself, so IAM on the agent role is the only gate (use one role per agent and an explicit Deny on sensitive providers)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffcc;strokeColor=#999900;align=left;spacingLeft=8;" vertex="1" parent="1">
-          <mxGeometry x="20" y="510" width="1380" height="150" as="geometry" />
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
-</mxfile>
+<mxfile host="app.diagrams.net"><diagram id="fc2" name="Four components"><mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="760"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="title" value="&lt;font style=&quot;font-size:22px&quot;&gt;&lt;b&gt;AgentCore Identity: four components, four boundaries&lt;/b&gt;&lt;/font&gt;" style="text;html=1;align=left;" vertex="1" parent="1"><mxGeometry x="30" y="12" width="1000" height="36" as="geometry"/></mxCell>
+<mxCell id="caller" value="&lt;b&gt;Caller&lt;/b&gt; with a JWT from the IdP" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#F1F3F5;strokeColor=#868E96;shadow=1;" vertex="1" parent="1"><mxGeometry x="30" y="70" width="300" height="44" as="geometry"/></mxCell>
+<mxCell id="c1" value="&lt;b&gt;1  AUTHORIZER&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;inbound&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;startSize=56;rounded=1;arcSize=8;fillColor=#2F6FED;strokeColor=#2F6FED;fontColor=#FFFFFF;fontSize=14;swimlaneFillColor=#FFFFFF;shadow=1;" vertex="1" parent="1"><mxGeometry x="30" y="150" width="300" height="330" as="geometry"/></mxCell>
+<mxCell id="c1b" value="&lt;b style=&quot;color:#2F6FED&quot;&gt;DOES&lt;/b&gt;&lt;br&gt;Checks the caller's JWT: signature, iss, aud or client_id, scope, custom claims.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#2F6FED&quot;&gt;BOUNDARY&lt;/b&gt;&lt;br&gt;Decides who may invoke the agent. Never touches third-party credentials.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#2F6FED&quot;&gt;CONFIGURED BY&lt;/b&gt;&lt;br&gt;Runtime authorizer config (JWT) or IAM (SigV4). One type per runtime." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" vertex="1" parent="c1"><mxGeometry x="12" y="64" width="276" height="256" as="geometry"/></mxCell>
+<mxCell id="c2" value="&lt;b&gt;2  WORKLOAD IDENTITY DIRECTORY&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;who is the agent&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;startSize=56;rounded=1;arcSize=8;fillColor=#0F9D8A;strokeColor=#0F9D8A;fontColor=#FFFFFF;fontSize=14;swimlaneFillColor=#FFFFFF;shadow=1;" vertex="1" parent="1"><mxGeometry x="400" y="150" width="300" height="330" as="geometry"/></mxCell>
+<mxCell id="c2b" value="&lt;b style=&quot;color:#0F9D8A&quot;&gt;DOES&lt;/b&gt;&lt;br&gt;Holds one identity per agent. Issues the workload access token: agent + user (iss + sub).&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#0F9D8A&quot;&gt;BOUNDARY&lt;/b&gt;&lt;br&gt;Stores no secrets. The token is AWS-signed and works only on AgentCore services.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#0F9D8A&quot;&gt;CONFIGURED BY&lt;/b&gt;&lt;br&gt;Auto-created for Runtime and Gateway. You create it for self-hosted agents." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" vertex="1" parent="c2"><mxGeometry x="12" y="64" width="276" height="256" as="geometry"/></mxCell>
+<mxCell id="c3" value="&lt;b&gt;3  TOKEN VAULT&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;outbound&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;startSize=56;rounded=1;arcSize=8;fillColor=#E8890C;strokeColor=#E8890C;fontColor=#FFFFFF;fontSize=14;swimlaneFillColor=#FFFFFF;shadow=1;" vertex="1" parent="1"><mxGeometry x="770" y="150" width="300" height="330" as="geometry"/></mxCell>
+<mxCell id="c3b" value="&lt;b style=&quot;color:#E8890C&quot;&gt;DOES&lt;/b&gt;&lt;br&gt;Releases credentials only to a valid workload token plus an IAM allow. Runs the OAuth grant flows.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#E8890C&quot;&gt;BOUNDARY&lt;/b&gt;&lt;br&gt;Does not decide if the third party accepts the credential. User consent (3LO) is stored per user.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#E8890C&quot;&gt;CONFIGURED BY&lt;/b&gt;&lt;br&gt;IAM on the agent role: four ARNs (directory, identity, vault, provider)." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" vertex="1" parent="c3"><mxGeometry x="12" y="64" width="276" height="256" as="geometry"/></mxCell>
+<mxCell id="c4" value="&lt;b&gt;4  RESOURCE CREDENTIAL PROVIDER&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;lives in the vault&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;startSize=56;rounded=1;arcSize=8;fillColor=#7A4DD8;strokeColor=#7A4DD8;fontColor=#FFFFFF;fontSize=14;swimlaneFillColor=#FFFFFF;shadow=1;" vertex="1" parent="1"><mxGeometry x="1140" y="150" width="300" height="330" as="geometry"/></mxCell>
+<mxCell id="c4b" value="&lt;b style=&quot;color:#7A4DD8&quot;&gt;DOES&lt;/b&gt;&lt;br&gt;Holds one service's secret: OAuth2 client ID and secret, or an API key. Backed by Secrets Manager.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#7A4DD8&quot;&gt;BOUNDARY&lt;/b&gt;&lt;br&gt;Not bound to a workload identity. IAM on the agent role is the only gate.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#7A4DD8&quot;&gt;CONFIGURED BY&lt;/b&gt;&lt;br&gt;One provider per target. Use one role per agent and an explicit Deny on sensitive ones." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" vertex="1" parent="c4"><mxGeometry x="12" y="64" width="276" height="256" as="geometry"/></mxCell>
+<mxCell id="e0" value="JWT" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#495057;fontSize=12;" edge="1" parent="1" source="caller" target="c1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e1" value="yes" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#495057;fontSize=12;" edge="1" parent="1" source="c1" target="c2"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" value="token" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#495057;fontSize=12;" edge="1" parent="1" source="c2" target="c3"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e3" value="uses" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#495057;fontSize=12;" edge="1" parent="1" source="c3" target="c4"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ext" value="&lt;b&gt;Third-party API&lt;/b&gt; (Google, Slack, GitHub)" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#F1F3F5;strokeColor=#868E96;shadow=1;" vertex="1" parent="1"><mxGeometry x="1140" y="530" width="300" height="44" as="geometry"/></mxCell>
+<mxCell id="e4" value="OAuth token or API key" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#495057;fontSize=12;" edge="1" parent="1" source="c4" target="ext"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="agent" value="&lt;b&gt;Agent code&lt;/b&gt; holds only the workload token, never the stored secret" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#E6FCF5;strokeColor=#0F9D8A;shadow=1;" vertex="1" parent="1"><mxGeometry x="470" y="530" width="500" height="44" as="geometry"/></mxCell>
+<mxCell id="e5" value="issued to" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#495057;fontSize=12;" edge="1" parent="1" source="c2" target="agent"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e6" value="unlocks" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#495057;fontSize=12;" edge="1" parent="1" source="agent" target="c3"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="rule" value="&lt;b&gt;Remember&lt;/b&gt;: the authorizer answers WHO MAY CALL. The directory answers WHICH AGENT. The vault and provider answer WHICH CREDENTIALS. Only IAM on the agent role limits which providers one agent can reach." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9DB;strokeColor=#F59F00;align=left;spacingLeft=10;fontSize=13;" vertex="1" parent="1"><mxGeometry x="30" y="620" width="1410" height="64" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>
