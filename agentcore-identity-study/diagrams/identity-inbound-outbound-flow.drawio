@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="io1" name="Identity inbound outbound">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="700">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;AgentCore Identity: IdP, inbound auth, your agent runtime, outbound auth (re:Invent SEC313 flow)&lt;/b&gt;" style="text;html=1;fontSize=18;align=left;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1200" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="&lt;b&gt;User&lt;/b&gt;&lt;br&gt;uses the application" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="20" y="230" width="110" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="app" value="&lt;b&gt;Your application&lt;/b&gt;&lt;br&gt;holds the user's JWT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="160" y="230" width="130" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="idp" value="&lt;b&gt;IdP&lt;/b&gt; (Cognito, Okta, Entra, Ping)&lt;br&gt;Logs the user in, issues the JWT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="130" y="60" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="identity" value="&lt;b&gt;Amazon Bedrock AgentCore IDENTITY&lt;/b&gt; (standalone: works with or without AgentCore Runtime)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="350" y="50" width="900" height="490" as="geometry" />
+        </mxCell>
+        <mxCell id="inbound" value="&lt;b&gt;INBOUND auth&lt;/b&gt;&lt;br&gt;Authorizer validates the JWT against the IdP: signature, iss, aud or client_id, scope, custom claims.&lt;br&gt;Answer: yes or no.&lt;br&gt;&lt;i&gt;Limit: decides who may invoke. Does not grant outbound access.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="370" y="120" width="200" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="runtime" value="&lt;b&gt;BRING YOUR OWN agent runtime&lt;/b&gt;&lt;br&gt;AgentCore Runtime, EKS, ECS, EC2 or on-prem.&lt;br&gt;Your agent code and framework (Strands, LangGraph...).&lt;br&gt;&lt;i&gt;Limit: Identity does not run your code.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="690" y="120" width="200" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="outbound" value="&lt;b&gt;OUTBOUND auth&lt;/b&gt;&lt;br&gt;Token vault + resource credential providers (OAuth2 2LO/3LO, API key).&lt;br&gt;The workload access token unlocks the vault.&lt;br&gt;&lt;i&gt;Limit: stores and brokers credentials. Secrets are not in agent code.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="120" width="220" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="dir" value="&lt;b&gt;Workload identity directory + workload access token&lt;/b&gt;&lt;br&gt;One workload identity per agent (auto-created for Runtime and Gateway, you create it for self-hosted agents).&lt;br&gt;After inbound auth passes, Identity issues an opaque workload access token that binds this agent to this user (iss + sub). Only that token can unlock the vault, so the agent acts as that user's proxy and no one else's.&lt;br&gt;&lt;i&gt;Limit: AWS-signed token works only on AgentCore services, not on external APIs.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="370" y="350" width="860" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="aws" value="&lt;b&gt;AWS cloud resources&lt;/b&gt; (S3, Lambda...)&lt;br&gt;Agent signs with SigV4 and assumes an IAM role (STS).&lt;br&gt;&lt;i&gt;Controlled by the role policy, not by the vault.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="90" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ext" value="&lt;b&gt;External resources via API&lt;/b&gt; (Google, Slack, GitHub, CRM)&lt;br&gt;Accept an OAuth access token or API key from the vault.&lt;br&gt;&lt;i&gt;3LO needs user consent once, then the token is reused.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="230" width="230" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="user" target="app">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="1. login, get JWT" style="endArrow=classic;html=1;" edge="1" parent="1" source="app" target="idp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="2. JWT" style="endArrow=classic;html=1;" edge="1" parent="1" source="app" target="inbound">
+          <mxGeometry x="-0.2" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2b" value="fetch keys" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="inbound" target="idp">
+          <mxGeometry x="-0.3" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="3. token issued" style="endArrow=classic;html=1;" edge="1" parent="1" source="inbound" target="runtime">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="4. get credentials" style="endArrow=classic;html=1;" edge="1" parent="1" source="runtime" target="outbound">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="5a. IAM role" style="endArrow=classic;html=1;" edge="1" parent="1" source="outbound" target="aws">
+          <mxGeometry x="0.3" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="5b. OAuth / key" style="endArrow=classic;html=1;" edge="1" parent="1" source="outbound" target="ext">
+          <mxGeometry x="0.3" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="&lt;b&gt;Exam mapping&lt;/b&gt;: inbound auth = objective 2 (scoped JWT, SigV4). Workload identity for a self-hosted runtime and tags = objective 1. CloudTrail and CloudWatch metrics on these calls = objective 3." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffcc;strokeColor=#999900;align=left;" vertex="1" parent="1">
+          <mxGeometry x="20" y="580" width="1550" height="60" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
