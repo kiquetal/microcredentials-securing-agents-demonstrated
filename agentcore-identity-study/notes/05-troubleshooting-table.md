@@ -27,7 +27,6 @@ Start with this table during the dry run. Fill the "Observed" column in your own
 | No spans or logs | Observability not enabled on the identity resource | Log group `aws/spans` empty | Enable observability on the resource |
 | Event missing in CloudTrail | Data event not enabled, or not covered (verify) | Trail selectors | Enable data events or use metrics |
 
-## 401 versus 403 rule of thumb (verify per case in labs)
-- JWT runtime: the authorizer decides, so failures are 401-style authentication/authorization errors on the token.
-- SigV4 runtime: IAM decides, so failures are 403 AccessDenied-style.
-Record the real status codes and bodies in Lab 1 and Lab 3.
+## 401 versus 403 rule of thumb
+- JWT runtime (observed in Lab 1): missing token, bad signature, `client_id`, `aud` and scope failures are 401 `UnrecognizedClientException`. A token that cannot be parsed, or an empty `Bearer ` header, is 403 `AccessDeniedException`. So 403 is possible on a JWT runtime.
+- SigV4 runtime: IAM decides, so failures are 403 AccessDenied-style (verify in Lab 3).

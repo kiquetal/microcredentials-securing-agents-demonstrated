@@ -25,7 +25,7 @@ This is your weakest area, so spend the time here. Sources: [runtime-oauth](http
   - Access token: configure `allowedClients`.
   - ID token: configure `allowedAudience`.
   - The runtime-oauth page shows an access token payload with `client_id`, `scope`, `token_use: access`.
-  - Mixing these is the classic cause of 401 (verify the behavior in Lab 1).
+  - Mixing these is the classic cause of 401. Confirmed in Lab 1 test D: an access token against `allowedAudience` returns 401 "Claim 'aud' value mismatch with configuration."
 - Default token validity is 60 minutes in the doc's setup.
 - The default scope seen in the doc's decoded token is `aws.cognito.signin.user.admin`. Custom scopes need a resource server in the user pool (verify in the Cognito docs).
 
@@ -76,7 +76,7 @@ All configured checks must pass.
 | Custom claim rule fails | Compare claim name, type and operator |
 | Token sent to a SigV4 runtime (or the other way round) | Check the runtime's authorizer type |
 
-Exact HTTP status and message for each case: record them in Lab 1. Do not assume them.
+Exact status and message for each case were recorded in Lab 1 (results table and cheatsheet section 6). Short version: missing token, bad signature, `client_id`, `aud` and scope failures are 401 `UnrecognizedClientException`. A token that cannot be parsed is 403 `AccessDeniedException`.
 
 ## Video search terms
 "JWT explained", "OIDC discovery document", "Cognito access token vs ID token".

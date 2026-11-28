@@ -44,5 +44,8 @@ Search YouTube. Prefer the AWS Developers and Amazon Web Services channels. Chec
 - "AgentCore workload identity OAuth"
 - "JWT explained", "OIDC discovery document"
 
+## Session recording
+- [re:Invent 2025 SEC313: Securing agent access with Amazon Bedrock AgentCore Identity (YouTube)](https://www.youtube.com/watch?v=26gnzQkep2w). Watched to about minute 49. I used a third-party AI-translated transcript, [zenn.dev article](https://zenn.dev/kiiwami/articles/ce11352a125c100b?locale=en), to find the sections. An AWS slide PDF exists at an awsstatic.com URL found in search, but I did not open it. The speaker's claim that every Identity API call lands in CloudTrail is not confirmed in the docs, so Lab 4 must verify it.
+
 ## Your original training list (optional)
 AWS Cloud Quest: Security. AWS Cloud Quest: Generative AI Architect. AWS SimuLearn: Getting Started with AgentCore Runtime. AWS SimuLearn: Identity and Access Management. Building Production-Ready AI Agents with Amazon Bedrock AgentCore. SimuLearn needs payment, so this kit replaces it with the free docs and labs above.

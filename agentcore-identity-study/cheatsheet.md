@@ -56,10 +56,13 @@ Who cannot call them directly: ______________________________
 ## 6. Errors I have seen (fill from Labs 1 to 5)
 | Status / message | Cause | Fix |
 |------------------|-------|-----|
-| | | |
-| | | |
-| | | |
-| | | |
+| 401 `MissingAuthenticationTokenException`, "Missing Authentication Token", header `www-authenticate: Bearer resource_metadata=...` | No `Authorization: Bearer` header | Send the bearer token |
+| 401 `UnrecognizedClientException`, "Claim 'client_id' value mismatch with configuration." | Token from a client that is not in `allowedClients` | Use the right app client, or add it |
+| 401 "Claim 'aud' value mismatch with configuration." | `allowedAudience` set, but a Cognito access token has no `aud` | Use `allowedClients` for access tokens, or send an ID token |
+| 401 "Authorization denied" (header adds `scope="..."`) | `allowedScopes` has no scope that the token carries | Compare the token `scope` with the rule |
+| 401 "Invalid Signature for bearerToken" | Signature changed or token from another issuer | Get a fresh token from the right pool |
+| 403 `AccessDeniedException`, "OAuth authorization failed: Failed to parse token" | Token cannot be parsed (payload changed or garbled) | Send an intact token |
+| 403, "Authorization header requires 'Credential' parameter..." | Empty `Bearer ` header, handled like a SigV4 request | Send a real token |
 
 ## 7. Detection
 - Metric namespace: ______ Metric for token failures: ______

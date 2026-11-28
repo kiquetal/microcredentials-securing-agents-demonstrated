@@ -5,12 +5,12 @@ The lab coach agent reads this file at the start of every session and updates it
 Rules for entries: no tokens, secrets or real account IDs (use `111122223333`). Dates are `YYYY-MM-DD`.
 
 ## Next action
-**Block 1: read notes 00, 01 and 03, then start Lab 1.** (Agent: replace this line at the end of every session.)
+**Block 1: Lab 1 is done and cleaned up. Finish the reading (notes 00, 01, 03) and the SimuLearn replacement `courses/01`, then start Block 2 (note 02, `courses/02`, Lab 2).** (Agent: replace this line at the end of every session.)
 
 ## Blocks
 | Block | Content | Status | Started | Finished | Time spent |
 |-------|---------|--------|---------|----------|------------|
-| 1 | Notes 00, 01, 03. SimuLearn replacement 01. Lab 1 | not started | | | |
+| 1 | Notes 00, 01, 03. SimuLearn replacement 01. Lab 1 | in progress (Lab 1 done) | 2026-11-28 | | about 1.5 h so far (video, diagrams, Lab 1) |
 | 2 | Note 02. SimuLearn replacement 02. Lab 2 | not started | | | |
 | 3 | Lab 3 | not started | | | |
 | 4 | Note 04. Lab 4 | not started | | | |
@@ -34,14 +34,14 @@ Status values: `not started`, `in progress`, `done`, `needs redo`.
 Tick a step only after you ran it and saw the result.
 
 ### Lab 1: Cognito + JWT authorizer
-- [ ] Prerequisites checked (AWS CLI, `jq`, `uv`, `agentcore --version`)
-- [ ] Cognito pool, client, user created
-- [ ] Token decoded, claims table filled
-- [ ] JWT runtime deployed
-- [ ] Happy-path invoke returned 200
-- [ ] Test A no token, B tampered, C wrong client, D wrong audience, E wrong scope recorded
-- [ ] Config fixed back, 200 confirmed
-- [ ] Cleanup done and verified
+- [x] Prerequisites checked (AWS CLI, `jq`, `uv`, `agentcore --version`)
+- [x] Cognito pool, client, user created
+- [x] Token decoded, claims table filled
+- [x] JWT runtime deployed
+- [x] Happy-path invoke returned 200
+- [x] Test A no token, B tampered, C wrong client, D wrong audience, E wrong scope recorded
+- [x] Config fixed back, 200 confirmed
+- [x] Cleanup done and verified (the CloudWatch Transaction Search setting was not reverted)
 
 ### Lab 2: self-hosted identity and tags
 - [ ] Two workload identities created and tagged
@@ -76,8 +76,8 @@ Tick a step only after you ran it and saw the result.
 ## Open questions (resolve in labs, then update the notes)
 | # | Question | Where to answer | Answer | Notes updated |
 |---|----------|-----------------|--------|---------------|
-| 1 | Does a Cognito access token pass when `allowedAudience` is set? | Lab 1 test D | | [ ] |
-| 2 | Exact status and body for each failed invoke (401 vs 403) | Lab 1, Lab 3 | | [ ] |
+| 1 | Does a Cognito access token pass when `allowedAudience` is set? | Lab 1 test D | No. 401 "Claim 'aud' value mismatch with configuration." | [x] |
+| 2 | Exact status and body for each failed invoke (401 vs 403) | Lab 1, Lab 3 | JWT runtime done (Lab 1 table): 401 for missing token, bad signature, client, aud, scope. 403 for an unparseable token and an empty `Bearer `. SigV4 runtime still open (Lab 3) | [ ] |
 | 3 | Which AgentCore actions support `aws:ResourceTag`? | Lab 2, course 02 | | [ ] |
 | 4 | Which Identity calls appear in CloudTrail, and as which event type? | Lab 4 | | [ ] |
 | 5 | Can a runtime switch between SigV4 and JWT in place? | Lab 3 part E | | [ ] |
@@ -96,4 +96,10 @@ Newest first. One entry per session.
 - Next action:
 ```
 
-(No sessions yet.)
+### 2026-11-28 18:37 to 19:37, Block 1
+- Did: studied how Cognito, Runtime, Strands, Bedrock and Identity fit together (3 diagrams in `diagrams/`). Watched the re:Invent SEC313 session to about minute 49. Ran Lab 1 end to end with profile `devKiquetal` in `us-east-1`, an account that already had 5 Cognito pools and a 2022 `CDKToolkit` stack (neither touched).
+- Observed (real errors and status codes): happy path 200. No token 401 `MissingAuthenticationTokenException`. Payload tampered 403 "Failed to parse token". Signature tampered 401 "Invalid Signature for bearerToken". Wrong client 401 "Claim 'client_id' value mismatch". Wrong audience 401 "Claim 'aud' value mismatch". Wrong scope 401 "Authorization denied". Real scope 200. Empty `Bearer ` 403 with a SigV4-style message.
+- Fixed in notes or labs: Lab 1 commands updated for CLI 1.3.0 (`--skip-git`, `--tags`, `--skip-bootstrap`, `remove all --yes`, no `uv init`). Results tables, cheatsheet section 6, notes 03 and 05, and the references filled from real results.
+- Cleanup verified: yes. Runtime, stack (`DELETE_COMPLETE`), IAM role and the lab Cognito pool are gone. Left behind: the CloudWatch Transaction Search setting the CLI enabled, and `lab-workdir/` token files (git-ignored).
+- Next action: finish the reading and `courses/01`, then Block 2.
+

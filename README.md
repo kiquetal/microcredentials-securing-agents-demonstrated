@@ -20,11 +20,11 @@ Open [agentcore-identity-study/plans.md](agentcore-identity-study/plans.md). It 
 The method is read, build, break on purpose, then fix. The exam is a fix-it lab, so reading alone will not be enough.
 
 ## Progress
-This README is the main status file. Update it whenever a block, lab or note changes. Detailed tracking is in [agentcore-identity-study/progress.md](agentcore-identity-study/progress.md). Last updated: 2026-11-26.
+This README is the main status file. Update it whenever a block, lab or note changes. Detailed tracking is in [agentcore-identity-study/progress.md](agentcore-identity-study/progress.md). Last updated: 2026-11-28.
 
 | Block | Content | Status |
 |-------|---------|--------|
-| 1 | Notes 00, 01, 03 and Lab 1 | not started |
+| 1 | Notes 00, 01, 03 and Lab 1 | in progress (Lab 1 done and cleaned up) |
 | 2 | Note 02 and Lab 2 (self-hosted identity, tags) | not started |
 | 3 | Lab 3 (SigV4 vs JWT) | not started |
 | 4 | Note 04 and Lab 4 (detection) | not started |
@@ -94,6 +94,6 @@ Facts were checked against the AWS developer guide on 2026-11-26. Anything not c
 Do not commit tokens, passwords or account IDs. The labs tell you not to print tokens.
 
 ## Status
-Version `v0.1.0`: first complete draft. The notes and labs have not yet been run end to end against a live account.
+Version `v0.1.0`: first complete draft. Lab 1 has been run end to end against a live account (2026-11-28) and its tables hold real observations. Labs 2 to 5 have not been run yet.
 
 This is an unofficial study aid and is not affiliated with AWS.
