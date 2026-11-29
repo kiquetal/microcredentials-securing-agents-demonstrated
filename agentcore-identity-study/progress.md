@@ -25,9 +25,9 @@ Status values: `not started`, `in progress`, `done`, `needs redo`.
 | 00 mental model | [ ] | | |
 | 01 AgentCore Identity | [ ] | | |
 | 02 IAM refresher | [ ] | | |
-| 03 JWT, OIDC, Cognito | [ ] | | |
+| 03 JWT, OIDC, Cognito | [x] | 2026-11-29 | |
 | 04 detection | [ ] | | |
-| 05 troubleshooting table | [ ] | | |
+| 05 troubleshooting table | [x] | 2026-11-29 | |
 | 07 component map | [ ] | | |
 
 ## Lab steps
