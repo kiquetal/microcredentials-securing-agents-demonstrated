@@ -4,7 +4,7 @@ Goal: create a workload identity for a self-hosted agent, fetch a workload acces
 Time: about 90 minutes. Sources: [creating-agent-identities](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/creating-agent-identities.html), [identity-tagging](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity-tagging.html), [get-workload-access-token](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/get-workload-access-token.html), [scope-credential-provider-access](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/scope-credential-provider-access.html).
 
 Self-hosted here means your laptop or an EC2 instance with an IAM role. A laptop with an assumed role is enough.
-Diagrams to keep open while you work: [1 who calls what](../diagrams/lab-02-1-who-calls-what.png), [2 how IAM decides](../diagrams/lab-02-2-iam-decision.png), [3 the tag is the door](../diagrams/lab-02-3-tag-door.png), [4 the four ARNs](../diagrams/lab-02-4-four-arns.png).
+Diagrams to keep open while you work: [1 who calls what](../diagrams/lab-02-1-who-calls-what.png), [2 how IAM decides](../diagrams/lab-02-2-iam-decision.png), [3 the tag is the door](../diagrams/lab-02-3-tag-door.png), [4 the four ARNs](../diagrams/lab-02-4-four-arns.png), [5 role A combined](../diagrams/lab-02-5-role-a-combined.png).
 Status: run end to end on 2026-11-29 with AWS CLI 2.36 in `us-east-1`. The results below are real observations. Resources were kept until the user asked for cleanup.
 
 ## Part A: create identities
