@@ -143,6 +143,45 @@ Scoping and Deny:
 
 Diagram: [4 the four ARNs](../diagrams/lab-02-4-four-arns.png).
 
+## Moving parts at a glance
+```
+ SETUP  (admin = your IAM user)                 RUN TIME  (the agent)
+ ------------------------------                 ----------------------------------
+ aws bedrock-agentcore-control                  aws sts assume-role   (lab only)
+   create-workload-identity --tags                       |
+   tag-resource                                          v
+   create-api-key-credential-provider           LabAgentRoleA  (tag Team=red)
+            |                                            | signs the calls
+            v                                            v
+ +---------------------------------+  IAM checks  +-----------------------------+
+ | workload-identity-directory     |<-------------| bedrock-agentcore (data)    |
+ |   lab-agent-a   Team=red        | every ARN    |   get-workload-access-token |
+ |   lab-agent-b   Team=blue       |              |   get-resource-api-key      |
+ +---------------------------------+              +--------------+--------------+
+ +---------------------------------+                             |
+ | token-vault/default             |<----------------------------+
+ |   lab-apikey-a    lab-apikey-b  |   returns the key, or AccessDenied
+ +----------------+----------------+
+                  | each provider is backed by
+                  v
+ Secrets Manager secret   (role also needs secretsmanager:GetSecretValue)
+```
+
+| Moving part | Name in the lab | Who creates it | Who or what checks it | What to remember |
+|---|---|---|---|---|
+| Admin | IAM user `devKiquetal` | you | IAM | Does setup. The agent role must not have these permissions |
+| Agent role | `LabAgentRoleA` (red), `LabAgentRoleB` (blue) | admin | IAM policy evaluation | One role per agent. The role tag is `aws:PrincipalTag/Team` |
+| Workload identity | `lab-agent-a` (red), `lab-agent-b` (blue) | admin, `create-workload-identity --tags` | IAM, with `aws:ResourceTag/Team` | You create it for a self-hosted agent |
+| Directory | `workload-identity-directory/default` | exists already | IAM, as a resource of every call | Has no tags. It needs its own unconditional Allow |
+| Token vault | `token-vault/default` | exists already | IAM, one of the four ARNs | Holds the providers |
+| Credential provider | `lab-apikey-a`, `lab-apikey-b` | admin | IAM, one of the four ARNs | Not bound to an identity. Only the role's policy decides |
+| Secret | one Secrets Manager secret per provider | the service | `secretsmanager:GetSecretValue` | A fifth requirement I observed (verify in docs) |
+| Control plane API | `bedrock-agentcore-control` | n/a | IAM | Setup calls: create, tag, list |
+| Data plane API | `bedrock-agentcore` | n/a | IAM | Run time calls: token and API key |
+| Helper script | `lab-workdir/as_role.sh` | me | n/a | Lab only. Assumes a role for one command and never prints the credentials |
+
+Counts to remember: a token call checks **2 ARNs** (directory, identity, with the tag match on the identity). An API key call checks **4 ARNs** (provider, identity, directory, vault) **plus** the secret read. An explicit Deny beats any Allow.
+
 ## Cleanup checklist
 - [ ] Delete the inline policies on both roles first (`list-role-policies`), then the roles `LabAgentRoleA` and `LabAgentRoleB`
 - [ ] `aws bedrock-agentcore-control delete-workload-identity --name lab-agent-a` and `lab-agent-b`
