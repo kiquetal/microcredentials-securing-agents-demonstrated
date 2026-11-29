@@ -25,7 +25,7 @@ This README is the main status file. Update it whenever a block, lab or note cha
 | Block | Content | Status |
 |-------|---------|--------|
 | 1 | Notes 00, 01, 03 and Lab 1 | in progress (Lab 1 done and cleaned up) |
-| 2 | Note 02 and Lab 2 (self-hosted identity, tags) | not started |
+| 2 | Note 02 and Lab 2 (self-hosted identity, tags) | in progress (Lab 2 run, resources kept until you say delete) |
 | 3 | Lab 3 (SigV4 vs JWT) | not started |
 | 4 | Note 04 and Lab 4 (detection) | not started |
 | 5 | Lab 5 (timed dry run) | not started |

@@ -5,13 +5,13 @@ The lab coach agent reads this file at the start of every session and updates it
 Rules for entries: no tokens, secrets or real account IDs (use `111122223333`). Dates are `YYYY-MM-DD`.
 
 ## Next action
-**Block 1: Lab 1 is done and cleaned up. Finish the reading (notes 00, 01, 03) and the SimuLearn replacement `courses/01`, then start Block 2 (note 02, `courses/02`, Lab 2).** (Agent: replace this line at the end of every session.)
+**Lab 2 has been run and its resources are KEPT on purpose (workload identities `lab-agent-a` and `lab-agent-b`, IAM roles `LabAgentRoleA` and `LabAgentRoleB`). Do not delete them until the user says so. Then run the Lab 2 cleanup checklist. Still open in Block 1: read notes 00 and 01 and `courses/01`.** (Agent: replace this line at the end of every session.)
 
 ## Blocks
 | Block | Content | Status | Started | Finished | Time spent |
 |-------|---------|--------|---------|----------|------------|
 | 1 | Notes 00, 01, 03. SimuLearn replacement 01. Lab 1 | in progress (Lab 1 done) | 2026-11-28 | | about 1.5 h so far (video, diagrams, Lab 1) |
-| 2 | Note 02. SimuLearn replacement 02. Lab 2 | not started | | | |
+| 2 | Note 02. SimuLearn replacement 02. Lab 2 | in progress (Lab 2 run, resources kept) | 2026-11-29 | | |
 | 3 | Lab 3 | not started | | | |
 | 4 | Note 04. Lab 4 | not started | | | |
 | 5 | Lab 5 dry run (135 min) | not started | | | |
@@ -44,9 +44,9 @@ Tick a step only after you ran it and saw the result.
 - [x] Cleanup done and verified (the CloudWatch Transaction Search setting was not reverted)
 
 ### Lab 2: self-hosted identity and tags
-- [ ] Two workload identities created and tagged
-- [ ] Token fetch tests recorded
-- [ ] Tag condition tested, `aws:ResourceTag` support confirmed or refuted
+- [x] Two workload identities created and tagged
+- [x] Token fetch tests recorded
+- [x] Tag condition tested, `aws:ResourceTag` support confirmed or refuted
 - [ ] Cleanup done and verified
 
 ### Lab 3: SigV4 vs JWT
@@ -78,10 +78,10 @@ Tick a step only after you ran it and saw the result.
 |---|----------|-----------------|--------|---------------|
 | 1 | Does a Cognito access token pass when `allowedAudience` is set? | Lab 1 test D | No. 401 "Claim 'aud' value mismatch with configuration." | [x] |
 | 2 | Exact status and body for each failed invoke (401 vs 403) | Lab 1, Lab 3 | JWT runtime done (Lab 1 table): 401 for missing token, bad signature, client, aud, scope. 403 for an unparseable token and an empty `Bearer `. SigV4 runtime still open (Lab 3) | [ ] |
-| 3 | Which AgentCore actions support `aws:ResourceTag`? | Lab 2, course 02 | | [ ] |
+| 3 | Which AgentCore actions support `aws:ResourceTag`? | Lab 2, course 02 | `GetWorkloadAccessToken` on workload identities: yes. The directory ARN is authorized too and has no tag, so it needs its own unconditional statement. `TagResource` also checks both ARNs. Other actions not tested | [x] |
 | 4 | Which Identity calls appear in CloudTrail, and as which event type? | Lab 4 | | [ ] |
 | 5 | Can a runtime switch between SigV4 and JWT in place? | Lab 3 part E | | [ ] |
-| 6 | Exact CLI names for tagging workload identities and fetching a workload token | Lab 2 | | [ ] |
+| 6 | Exact CLI names for tagging workload identities and fetching a workload token | Lab 2 | `create-workload-identity --tags K=V,K=V`, `tag-resource --resource-arn --tags`, `list-tags-for-resource --resource-arn`, `aws bedrock-agentcore get-workload-access-token --workload-name` | [x] |
 
 ## Session log
 Newest first. One entry per session.
@@ -95,6 +95,13 @@ Newest first. One entry per session.
 - Cleanup verified: yes/no (what is left):
 - Next action:
 ```
+
+### 2026-11-29 11:44 to 12:06, Block 2
+- Did: ran Lab 2 end to end with profile `devKiquetal` in `us-east-1`. Created workload identities `lab-agent-a` (Team=red) and `lab-agent-b` (Team=blue), roles `LabAgentRoleA` and `LabAgentRoleB`, and tested token fetches, the user-ID path, an explicit Deny, the tag condition and tagging permissions.
+- Observed (real errors and status codes): per-ARN policy: A to agent-a works, A to agent-b AccessDenied. `ForUserId` needs its own Allow, and an explicit Deny beats the Allow. First tag policy (one statement with the directory) denied everyone because the directory ARN has no tag. Two statements fix it. `TagResource` also needs the directory ARN. A role that may tag can retag and open the door, and an explicit Deny blocks it ("with an explicit deny"). The "linked to a service" error was reproduced against the Lab 1 runtime identity on 2026-11-28.
+- Fixed in notes or labs: Lab 2 tables and Part D results, note 02 tag pattern, cheatsheet commands and errors, open questions 3 and 6.
+- Cleanup verified: not done on purpose. Resources are kept until the user says delete: 2 workload identities, 2 IAM roles with inline policies.
+- Next action: read note 02 and the Lab 2 results, then say when to run the Lab 2 cleanup.
 
 ### 2026-11-28 18:37 to 19:37, Block 1
 - Did: studied how Cognito, Runtime, Strands, Bedrock and Identity fit together (3 diagrams in `diagrams/`). Watched the re:Invent SEC313 session to about minute 49. Ran Lab 1 end to end with profile `devKiquetal` in `us-east-1`, an account that already had 5 Cognito pools and a 2022 `CDKToolkit` stack (neither touched).

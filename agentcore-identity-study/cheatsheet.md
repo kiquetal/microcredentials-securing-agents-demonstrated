@@ -45,8 +45,8 @@ Who cannot call them directly: ______________________________
 | Create workload identity | `aws bedrock-agentcore-control create-workload-identity --name NAME` |
 | List workload identities | `aws bedrock-agentcore-control list-workload-identities` |
 | Delete workload identity | `aws bedrock-agentcore-control delete-workload-identity --name NAME` |
-| Add tags | |
-| Get workload token | |
+| Add tags | `aws bedrock-agentcore-control tag-resource --resource-arn ARN --tags Team=blue` (or `--tags Team=red` on `create-workload-identity`) |
+| Get workload token | `aws bedrock-agentcore get-workload-access-token --workload-name NAME` |
 | Cognito token | `aws cognito-idp initiate-auth --auth-flow USER_PASSWORD_AUTH ...` |
 | Decode token | |
 | Deploy JWT runtime | `agentcore add runtime ... --authorizer-type CUSTOM_JWT --authorizer-configuration '...'` then `agentcore build` and `agentcore deploy` |
@@ -63,6 +63,10 @@ Who cannot call them directly: ______________________________
 | 401 "Invalid Signature for bearerToken" | Signature changed or token from another issuer | Get a fresh token from the right pool |
 | 403 `AccessDeniedException`, "OAuth authorization failed: Failed to parse token" | Token cannot be parsed (payload changed or garbled) | Send an intact token |
 | 403, "Authorization header requires 'Credential' parameter..." | Empty `Bearer ` header, handled like a SigV4 request | Send a real token |
+| `AccessDeniedException` ... `GetWorkloadAccessToken` on `.../workload-identity/NAME` because no identity-based policy allows it | Role policy does not name that identity | Add the identity ARN |
+| `AccessDeniedException` ... on resource `.../workload-identity-directory/default` | Tag condition applied to the directory ARN, which has no tag | Put the directory in its own statement without the condition. `TagResource` needs it too |
+| `ValidationException` "WorkloadIdentity is linked to a service and cannot retrieve an access token by the caller" | Your code called the token API on a Runtime-managed identity | Use an identity you created |
+| `AccessDeniedException` ... "with an explicit deny" | A Deny statement matched | Remove or narrow the Deny |
 
 ## 7. Detection
 - Metric namespace: ______ Metric for token failures: ______

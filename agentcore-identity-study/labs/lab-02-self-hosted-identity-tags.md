@@ -4,6 +4,7 @@ Goal: create a workload identity for a self-hosted agent, fetch a workload acces
 Time: about 90 minutes. Sources: [creating-agent-identities](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/creating-agent-identities.html), [identity-tagging](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity-tagging.html), [get-workload-access-token](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/get-workload-access-token.html), [scope-credential-provider-access](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/scope-credential-provider-access.html).
 
 Self-hosted here means your laptop or an EC2 instance with an IAM role. A laptop with an assumed role is enough.
+Status: run end to end on 2026-11-29 with AWS CLI 2.36 in `us-east-1`. The results below are real observations. Resources were kept until the user asked for cleanup.
 
 ## Part A: create identities
 ```bash
@@ -20,6 +21,15 @@ aws bedrock-agentcore-control create-workload-identity help | grep -i -A3 tags
 Then create `lab-agent-b` with `Team=blue` and re-create or tag `lab-agent-a` with `Team=red` (use `tag-resource` if it exists: `aws bedrock-agentcore-control tag-resource help`).
 
 Verify tags: `aws bedrock-agentcore-control list-tags-for-resource --resource-arn <arn>` (verify the command name with `help`).
+
+Observed CLI (all confirmed with `help`):
+```bash
+aws bedrock-agentcore-control create-workload-identity --name lab-agent-a --tags Project=agentcore-study,Team=red
+aws bedrock-agentcore-control list-tags-for-resource --resource-arn <arn>      # prints {"tags": {...}}
+aws bedrock-agentcore-control tag-resource --resource-arn <arn> --tags Team=blue
+aws bedrock-agentcore-control get-workload-identity --name lab-agent-a
+```
+Tags on create work. Both identities showed the expected tags.
 
 ## Part B: workload access token
 Two IAM roles with a trust policy for your own principal (or use two sets of credentials):
@@ -43,16 +53,18 @@ print(bool(c.get_workload_access_token(workload_name="lab-agent-a")))   # do not
 ```
 Do not print or store the token.
 
+Observed: the CLI commands are `aws bedrock-agentcore get-workload-access-token --workload-name NAME` and `aws bedrock-agentcore get-workload-access-token-for-user-id --workload-name NAME --user-id ID`. The only output key is `workloadAccessToken` (1551 characters without a user, 1758 with a user ID). To act as a role without printing credentials, use `aws sts assume-role` inside a helper script and pass the three values only as environment variables of the child command.
+
 ## Part C: tests
 
 | Test | Expected | Observed (error text) |
 |------|----------|-----------------------|
-| Role A fetches token for `lab-agent-a` | success | |
-| Role A fetches token for `lab-agent-b` | AccessDenied | |
-| Role A with `GetWorkloadAccessTokenForUserId` (user_id="u1") but only `GetWorkloadAccessToken` allowed | AccessDenied | |
-| Add the ForUserId action to Role A, call again | success | |
-| Add explicit Deny for `GetWorkloadAccessTokenForUserId` on `*`, call again | AccessDenied despite Allow | |
-| Call it against a **Runtime-managed** identity (from Lab 1, if you kept it) | "WorkloadIdentity is linked to a service..." | |
+| Role A fetches token for `lab-agent-a` | success | Success. Token of 1551 characters, not printed |
+| Role A fetches token for `lab-agent-b` | AccessDenied | `AccessDeniedException`: `User: arn:aws:sts::<account>:assumed-role/LabAgentRoleA/... is not authorized to perform: bedrock-agentcore:GetWorkloadAccessToken on resource: .../workload-identity/lab-agent-b because no identity-based policy allows the bedrock-agentcore:GetWorkloadAccessToken action` |
+| Role A with `GetWorkloadAccessTokenForUserId` (user_id="u1") but only `GetWorkloadAccessToken` allowed | AccessDenied | `AccessDeniedException`: not authorized to perform `bedrock-agentcore:GetWorkloadAccessTokenForUserId` on `.../workload-identity/lab-agent-a`, no identity-based policy allows it |
+| Add the ForUserId action to Role A, call again | success | Success. Token of 1758 characters. The user ID `u1` is accepted without any check |
+| Add explicit Deny for `GetWorkloadAccessTokenForUserId` on `*`, call again | AccessDenied despite Allow | `AccessDeniedException` on `GetWorkloadAccessTokenForUserId` although the Allow was still attached. The plain `GetWorkloadAccessToken` still succeeded (1551 characters). I did not capture the end of this message. The TagResource Deny later said "with an explicit deny" |
+| Call it against a **Runtime-managed** identity (from Lab 1, if you kept it) | "WorkloadIdentity is linked to a service..." | `ValidationException`: `WorkloadIdentity is linked to a service and cannot retrieve an access token by the caller.` Observed on 2026-11-28 against the Lab 1 runtime's own identity, which Runtime named after the runtime ID |
 
 ## Part D: tag-based restriction
 Goal: one role can use only workload identities whose `Team` tag equals its own principal tag.
@@ -76,10 +88,42 @@ Questions to answer from the observed behavior. Do not assume:
 - Does the action support `aws:ResourceTag`? Check the [Service Authorization Reference](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonbedrockagentcore.html). If it does not, use a different gate (Resource ARN naming, a permissions boundary, or tags on the principal only).
 - Can the role change the tag? Add a Deny for `bedrock-agentcore:TagResource`/`UntagResource` and test.
 
+### Observed in Part D (2026-11-29)
+**1. My first policy failed for all four combinations.** One statement with the directory ARN and `identity/*` plus the `aws:ResourceTag/Team = ${aws:PrincipalTag/Team}` condition denied everyone. Even role A to `lab-agent-a` failed, and the error named the **directory** ARN (`.../workload-identity-directory/default`). The call is authorized against both resources, and the directory has no `Team` tag, so the condition can never match there.
+
+**2. Fix: two statements.** The directory gets an unconditional Allow. `identity/*` gets the Allow with the tag condition:
+```json
+{"Version":"2012-10-17","Statement":[
+ {"Sid":"Directory","Effect":"Allow","Action":"bedrock-agentcore:GetWorkloadAccessToken",
+  "Resource":"arn:aws:bedrock-agentcore:REGION:ACCOUNT:workload-identity-directory/default"},
+ {"Sid":"IdentitiesByTag","Effect":"Allow","Action":"bedrock-agentcore:GetWorkloadAccessToken",
+  "Resource":"arn:aws:bedrock-agentcore:REGION:ACCOUNT:workload-identity-directory/default/workload-identity/*",
+  "Condition":{"StringEquals":{"aws:ResourceTag/Team":"${aws:PrincipalTag/Team}"}}}]}
+```
+| Caller | Target | Result |
+|--------|--------|--------|
+| Role A (red) | `lab-agent-a` (red) | success |
+| Role A (red) | `lab-agent-b` (blue) | AccessDenied |
+| Role B (blue) | `lab-agent-a` (red) | AccessDenied |
+| Role B (blue) | `lab-agent-b` (blue) | success |
+
+So **`aws:ResourceTag` is supported for `GetWorkloadAccessToken` on workload identities.** The roles carry the `Team` tag as an IAM role tag (`aws:PrincipalTag/Team`).
+
+**3. Control test: the tag alone decides.** An admin retagged `lab-agent-b` to `Team=red`. Role A then got a token for it. After restoring `Team=blue`, role A was denied again.
+
+**4. Tagging is a second door.** `TagResource` is also authorized against both the directory ARN and the identity ARN.
+- Role A with no tagging permission: `AccessDeniedException`, not authorized to perform `bedrock-agentcore:TagResource` on the directory.
+- First attempt with an Allow on `identity/*` only: still denied, on the directory. The Allow needs the directory ARN too.
+- With an Allow on the directory and `identity/*`: role A retagged `lab-agent-b` to `Team=red` and then fetched a token for it. A role that can tag can open the door itself.
+- With an explicit Deny on `TagResource` and `UntagResource` on `*` added, the same call failed with "... with an explicit deny" and the tag stayed `blue`.
+
+Exam point: restrict `TagResource` and `UntagResource` (and watch `aws:TagKeys`), or the tag condition is only as strong as the weakest role that can retag.
+
 ## Part E (optional): credential provider scoping
 Create an API key credential provider (`aws bedrock-agentcore-control create-api-key-credential-provider help`). Write the four-resource policy from note 02 for `lab-agent-a`, and a Deny for another provider.
 
 ## Cleanup checklist
+- [ ] Delete the inline policies on both roles first (`list-role-policies`), then the roles `LabAgentRoleA` and `LabAgentRoleB`
 - [ ] `aws bedrock-agentcore-control delete-workload-identity --name lab-agent-a` and `lab-agent-b`
 - [ ] Delete the API key provider if you created one
 - [ ] Delete `LabAgentRoleA` and `LabAgentRoleB` and their policies

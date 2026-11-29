@@ -57,7 +57,7 @@ To block the user-ID path where a JWT is always available:
     "Condition": { "StringEquals": { "aws:ResourceTag/Team": "${aws:PrincipalTag/Team}" } }
   }
   ```
-  This is a pattern, not a verified AWS example. Whether each AgentCore action supports `aws:ResourceTag` is listed in the Service Authorization Reference. Check it for your actions (verify in docs): <https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonbedrockagentcore.html>
+  **Verified in Lab 2 (2026-11-29), with one change:** `GetWorkloadAccessToken` is authorized against the directory ARN as well as the identity ARN, and the directory has no `Team` tag. Put the directory in its own unconditional statement and keep the condition only on `workload-identity/*`. In a single statement the condition fails on the directory and every call is denied. `TagResource` also needs the directory ARN. Other AgentCore actions are not tested (check the Service Authorization Reference): <https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonbedrockagentcore.html>
 - Keep tagging itself under control: restrict `bedrock-agentcore:TagResource`, `UntagResource` (and `aws:TagKeys` / `aws:RequestTag`) so a caller cannot change the tag that grants access.
 - Tag-based access control questions to ask in the lab: which principal tag, which resource tag, and who can change either one?
 
