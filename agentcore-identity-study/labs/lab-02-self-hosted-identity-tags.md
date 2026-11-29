@@ -4,7 +4,7 @@ Goal: create a workload identity for a self-hosted agent, fetch a workload acces
 Time: about 90 minutes. Sources: [creating-agent-identities](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/creating-agent-identities.html), [identity-tagging](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity-tagging.html), [get-workload-access-token](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/get-workload-access-token.html), [scope-credential-provider-access](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/scope-credential-provider-access.html).
 
 Self-hosted here means your laptop or an EC2 instance with an IAM role. A laptop with an assumed role is enough.
-Diagrams to keep open while you work: [1 who calls what](../diagrams/lab-02-1-who-calls-what.png), [2 how IAM decides](../diagrams/lab-02-2-iam-decision.png), [3 the tag is the door](../diagrams/lab-02-3-tag-door.png).
+Diagrams to keep open while you work: [1 who calls what](../diagrams/lab-02-1-who-calls-what.png), [2 how IAM decides](../diagrams/lab-02-2-iam-decision.png), [3 the tag is the door](../diagrams/lab-02-3-tag-door.png), [4 the four ARNs](../diagrams/lab-02-4-four-arns.png).
 Status: run end to end on 2026-11-29 with AWS CLI 2.36 in `us-east-1`. The results below are real observations. Resources were kept until the user asked for cleanup.
 
 ## Part A: create identities
@@ -123,9 +123,29 @@ Exam point: restrict `TagResource` and `UntagResource` (and watch `aws:TagKeys`)
 ## Part E (optional): credential provider scoping
 Create an API key credential provider (`aws bedrock-agentcore-control create-api-key-credential-provider help`). Write the four-resource policy from note 02 for `lab-agent-a`, and a Deny for another provider.
 
+### Observed in Part E (2026-11-29)
+Setup: two API key providers with fake keys, `lab-apikey-a` and `lab-apikey-b` (`create-api-key-credential-provider --name NAME --api-key VALUE --tags Project=agentcore-study`). The provider ARN is `.../token-vault/default/apikeycredentialprovider/NAME`. Each provider is backed by a Secrets Manager secret in your account, named `bedrock-agentcore-identity!default/apikey/NAME-<suffix>`. The data plane call is `aws bedrock-agentcore get-resource-api-key --workload-identity-token <token> --resource-credential-provider-name NAME`. The token comes from role A's own `get-workload-access-token` for `lab-agent-a`.
+
+| Role A's `GetResourceApiKey` policy lists | Result: the error names this resource |
+|---|---|
+| nothing | the **provider** ARN |
+| provider | the **identity** ARN |
+| provider, identity | the **directory** ARN |
+| provider, identity, directory | the **token vault** ARN |
+| all four | `secretsmanager:GetSecretValue` on the provider's **secret** |
+| all four plus `secretsmanager:GetSecretValue` on that secret | success. `apiKey` returned (28 characters, not printed) |
+
+So the four-resource rule from note 02 is real, and each missing ARN is reported in this order. In my account a **fifth** requirement showed up: the caller's role also needed `secretsmanager:GetSecretValue` on the provider's secret. The scoping page I read lists only the four ARNs, so treat the fifth as an observation to verify in docs. I did not test whether a customer-managed secret or KMS key changes it.
+
+Scoping and Deny:
+- Role A asks for provider B while the policy names only provider A: `AccessDeniedException` on the provider B ARN, no identity-based policy allows it.
+- Provider B allowed and an explicit Deny on provider B added: denied "with an explicit deny". Provider A kept working in the same policy.
+
+Diagram: [4 the four ARNs](../diagrams/lab-02-4-four-arns.png).
+
 ## Cleanup checklist
 - [ ] Delete the inline policies on both roles first (`list-role-policies`), then the roles `LabAgentRoleA` and `LabAgentRoleB`
 - [ ] `aws bedrock-agentcore-control delete-workload-identity --name lab-agent-a` and `lab-agent-b`
-- [ ] Delete the API key provider if you created one
+- [ ] Delete both API key providers (`aws bedrock-agentcore-control delete-api-key-credential-provider --name lab-apikey-a`, same for `lab-apikey-b`; check `help` for the exact name). This should also remove their Secrets Manager secrets: verify with `aws secretsmanager list-secrets`
 - [ ] Delete `LabAgentRoleA` and `LabAgentRoleB` and their policies
 - [ ] `list-workload-identities` shows none of the lab names

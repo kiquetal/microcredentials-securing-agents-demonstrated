@@ -67,6 +67,8 @@ Who cannot call them directly: ______________________________
 | `AccessDeniedException` ... on resource `.../workload-identity-directory/default` | Tag condition applied to the directory ARN, which has no tag | Put the directory in its own statement without the condition. `TagResource` needs it too |
 | `ValidationException` "WorkloadIdentity is linked to a service and cannot retrieve an access token by the caller" | Your code called the token API on a Runtime-managed identity | Use an identity you created |
 | `AccessDeniedException` ... "with an explicit deny" | A Deny statement matched | Remove or narrow the Deny |
+| `AccessDeniedException` on `GetResourceApiKey`, resource is a provider, identity, directory or vault ARN | One of the four ARNs is missing from the role policy | Add all four. The error names the next missing one |
+| `AccessDeniedException` on `secretsmanager:GetSecretValue` with all four ARNs allowed | The role could not read the provider's secret (observed with an API key provider) | Allow `secretsmanager:GetSecretValue` on that secret (verify in docs) |
 
 ## 7. Detection
 - Metric namespace: ______ Metric for token failures: ______

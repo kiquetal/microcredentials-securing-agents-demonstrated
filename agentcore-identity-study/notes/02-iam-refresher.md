@@ -26,6 +26,7 @@ Facts from the doc:
 - Use one workload identity and one IAM role per agent when agents need different providers.
 - An explicit `Deny` on the provider ARNs is the recommended guardrail for sensitive providers.
 - A successful call does not guarantee credentials. For 3LO the user must have consented first.
+- **Observed in Lab 2 part E (2026-11-29):** each missing ARN is reported in this order: provider, identity, directory, vault. With all four allowed, my call then failed on `secretsmanager:GetSecretValue` for the provider's secret, and succeeded once the role was granted that. The docs page I read lists only the four ARNs, so verify the fifth in docs.
 
 ## Workload access token actions
 `bedrock-agentcore:GetWorkloadAccessToken`, `...ForJWT`, `...ForUserId`. Scope to the directory and the workload identity ARNs:

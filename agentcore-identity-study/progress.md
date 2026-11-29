@@ -5,7 +5,7 @@ The lab coach agent reads this file at the start of every session and updates it
 Rules for entries: no tokens, secrets or real account IDs (use `111122223333`). Dates are `YYYY-MM-DD`.
 
 ## Next action
-**Lab 2 has been run and its resources are KEPT on purpose (workload identities `lab-agent-a` and `lab-agent-b`, IAM roles `LabAgentRoleA` and `LabAgentRoleB`). Do not delete them until the user says so. Then run the Lab 2 cleanup checklist. Still open in Block 1: read notes 00 and 01 and `courses/01`.** (Agent: replace this line at the end of every session.)
+**Lab 2 has been run and its resources are KEPT on purpose (workload identities `lab-agent-a` and `lab-agent-b`, IAM roles `LabAgentRoleA` and `LabAgentRoleB`, API key providers `lab-apikey-a` and `lab-apikey-b`). Do not delete them until the user says so. Then run the Lab 2 cleanup checklist. Still open in Block 1: read notes 00 and 01 and `courses/01`.** (Agent: replace this line at the end of every session.)
 
 ## Blocks
 | Block | Content | Status | Started | Finished | Time spent |
@@ -82,6 +82,7 @@ Tick a step only after you ran it and saw the result.
 | 4 | Which Identity calls appear in CloudTrail, and as which event type? | Lab 4 | | [ ] |
 | 5 | Can a runtime switch between SigV4 and JWT in place? | Lab 3 part E | | [ ] |
 | 6 | Exact CLI names for tagging workload identities and fetching a workload token | Lab 2 | `create-workload-identity --tags K=V,K=V`, `tag-resource --resource-arn --tags`, `list-tags-for-resource --resource-arn`, `aws bedrock-agentcore get-workload-access-token --workload-name` | [x] |
+| 7 | Why does the caller role also need `secretsmanager:GetSecretValue` for an API key provider, and does it depend on a managed vs referenced secret? | Lab 2 part E, docs | Observed: with all four ARNs allowed the call failed on `secretsmanager:GetSecretValue` for the provider's secret and worked once granted. Reason not confirmed | [ ] |
 
 ## Session log
 Newest first. One entry per session.
@@ -100,7 +101,8 @@ Newest first. One entry per session.
 - Did: ran Lab 2 end to end with profile `devKiquetal` in `us-east-1`. Created workload identities `lab-agent-a` (Team=red) and `lab-agent-b` (Team=blue), roles `LabAgentRoleA` and `LabAgentRoleB`, and tested token fetches, the user-ID path, an explicit Deny, the tag condition and tagging permissions.
 - Observed (real errors and status codes): per-ARN policy: A to agent-a works, A to agent-b AccessDenied. `ForUserId` needs its own Allow, and an explicit Deny beats the Allow. First tag policy (one statement with the directory) denied everyone because the directory ARN has no tag. Two statements fix it. `TagResource` also needs the directory ARN. A role that may tag can retag and open the door, and an explicit Deny blocks it ("with an explicit deny"). The "linked to a service" error was reproduced against the Lab 1 runtime identity on 2026-11-28.
 - Fixed in notes or labs: Lab 2 tables and Part D results, note 02 tag pattern, cheatsheet commands and errors, open questions 3 and 6.
-- Cleanup verified: not done on purpose. Resources are kept until the user says delete: 2 workload identities, 2 IAM roles with inline policies.
+- Part E added the same day: two API key providers (`lab-apikey-a`, `lab-apikey-b`). Four-resource rule confirmed (errors name provider, identity, directory, vault in turn). A fifth requirement appeared: `secretsmanager:GetSecretValue` on the provider's secret (verify in docs). Explicit Deny on a provider works. Diagram 4 added.
+- Cleanup verified: not done on purpose. Resources are kept until the user says delete: 2 workload identities, 2 IAM roles with inline policies, 2 API key providers (each with a Secrets Manager secret).
 - Next action: read note 02 and the Lab 2 results, then say when to run the Lab 2 cleanup.
 
 ### 2026-11-28 18:37 to 19:37, Block 1
