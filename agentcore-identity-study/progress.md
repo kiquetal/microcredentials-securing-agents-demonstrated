@@ -5,7 +5,7 @@ The lab coach agent reads this file at the start of every session and updates it
 Rules for entries: no tokens, secrets or real account IDs (use `111122223333`). Dates are `YYYY-MM-DD`.
 
 ## Next action
-**Lab 2 has been run and its resources are KEPT on purpose (workload identities `lab-agent-a` and `lab-agent-b`, IAM roles `LabAgentRoleA` and `LabAgentRoleB`, API key providers `lab-apikey-a` and `lab-apikey-b`). Do not delete them until the user says so. Then run the Lab 2 cleanup checklist. Still open in Block 1: read notes 00 and 01 and `courses/01`.** (Agent: replace this line at the end of every session.)
+**Lab 2 has been run and its resources are KEPT on purpose (workload identities `lab-agent-a` and `lab-agent-b`, IAM roles `LabAgentRoleA` and `LabAgentRoleB`, API key providers `lab-apikey-a` and `lab-apikey-b`). Do not delete them until the user says so. Then run the Lab 2 cleanup checklist. Next: run the three dashed checks from Lab 2 diagram 5, then the Lab 2 cleanup, then Lab 3 (objective 2). Still open: note 00, note 04 and `courses/01`.** (Agent: replace this line at the end of every session.)
 
 ## Blocks
 | Block | Content | Status | Started | Finished | Time spent |
@@ -23,12 +23,12 @@ Status values: `not started`, `in progress`, `done`, `needs redo`.
 | Note | Read | Date | Questions left |
 |------|:----:|------|----------------|
 | 00 mental model | [ ] | | |
-| 01 AgentCore Identity | [ ] | | |
-| 02 IAM refresher | [ ] | | |
+| 01 AgentCore Identity | [x] | 2026-11-29 | |
+| 02 IAM refresher | [x] | 2026-11-29 | |
 | 03 JWT, OIDC, Cognito | [x] | 2026-11-29 | |
 | 04 detection | [ ] | | |
 | 05 troubleshooting table | [x] | 2026-11-29 | |
-| 07 component map | [ ] | | |
+| 07 component map | [x] | 2026-11-29 | |
 
 ## Lab steps
 Tick a step only after you ran it and saw the result.
