@@ -23,13 +23,13 @@ Reuse the project and Cognito pool from Lab 1 if you still have them. Rebuild th
 
 | Test | Expected | Observed (status and message) |
 |------|----------|-------------------------------|
-| Caller role with the scoped Allow | success | |
-| Caller with no `InvokeAgentRuntime` permission | AccessDenied | |
+| Caller role with the scoped Allow | success | First attempt with an Allow on the runtime ARN only: `AccessDeniedException` on `.../runtime/<id>/runtime-endpoint/DEFAULT`. The call is authorized against the runtime ARN **and** the endpoint ARN. With both listed: 200 |
+| Caller with no `InvokeAgentRuntime` permission | AccessDenied | `AccessDeniedException`: not authorized to perform `bedrock-agentcore:InvokeAgentRuntime` on `.../runtime/<id>`, no identity-based policy allows it |
 | Caller allowed on runtime X, calling runtime Y | AccessDenied | |
 | Send a Cognito bearer token to the SigV4 runtime | rejected (record how) | |
 | Send a SigV4 signed request to the JWT runtime from Lab 1 | rejected (record how) | |
-| Same caller with the `X-Amzn-Bedrock-AgentCore-Runtime-User-Id` header but only `InvokeAgentRuntime` allowed | AccessDenied for `InvokeAgentRuntimeForUser` (verify) | |
-| Add Deny `InvokeAgentRuntimeForUser` on `runtime/*` | still denied with header, normal invoke works | |
+| Same caller with the `X-Amzn-Bedrock-AgentCore-Runtime-User-Id` header but only `InvokeAgentRuntime` allowed | AccessDenied for `InvokeAgentRuntimeForUser` (verify) | Confirmed. CLI flag is `--runtime-user-id`. `AccessDeniedException` on `bedrock-agentcore:InvokeAgentRuntimeForUser`, no identity-based policy allows it. With that action added: 200 |
+| Add Deny `InvokeAgentRuntimeForUser` on `runtime/*` | still denied with header, normal invoke works | Header call denied "with an explicit deny" although the Allow was attached. Normal invoke still 200 |
 
 To send the user-ID header with curl you need SigV4 signing: `curl --aws-sigv4 "aws:amz:$REGION:bedrock-agentcore" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" -H "x-amz-security-token: $AWS_SESSION_TOKEN" ...`. Adjust for the invoke URL from Lab 1. If this is awkward, use the SDK (look for a `runtimeUserId` parameter, which the docs mention in the CloudTrail guidance).
 
@@ -51,7 +51,16 @@ Pattern from the runtime-oauth page: Allow one role, Deny every other principal.
   ]
 }
 ```
-Apply it with the AgentCore API for resource policies (find the command: `aws bedrock-agentcore-control help | grep -i resource-policy`). Test role X, another admin role, and root-like admin. Record who is blocked. Note that a Deny also blocks other roles in the same account.
+Apply it with the AgentCore API for resource policies (find the command: `aws bedrock-agentcore-control help | grep -i resource-policy`).
+
+### Observed in Part C (2026-12-01)
+Commands: `aws bedrock-agentcore-control put-resource-policy --resource-arn ARN --policy file://rbp.json`, plus `get-resource-policy` and `delete-resource-policy`.
+- First attempt listed the runtime ARN and the endpoint ARN in each statement: `ValidationException`: `Policy statement block must contain exactly one resource ARN that matches the provided resource ARN`. A resource policy statement names the runtime ARN only. Nothing was applied, and an admin invoke still returned 200.
+- With one runtime ARN per statement (Allow the caller role, Deny everyone else with `ArnNotEquals aws:PrincipalArn`):
+  - the allowed role: 200
+  - the admin IAM user in the same account: denied `with an explicit deny in a resource-based policy`
+  - a role with no policy: denied, same message
+- A Deny in a resource policy blocks every other principal, including admins. Remove it with `delete-resource-policy` (the control plane call is not blocked). Test role X, another admin role, and root-like admin. Record who is blocked. Note that a Deny also blocks other roles in the same account.
 
 ## Part D: scoped JWT
 On the JWT runtime from Lab 1, use more than client checking:

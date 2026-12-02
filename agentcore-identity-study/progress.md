@@ -12,7 +12,7 @@ Rules for entries: no tokens, secrets or real account IDs (use `111122223333`). 
 |-------|---------|--------|---------|----------|------------|
 | 1 | Notes 00, 01, 03. SimuLearn replacement 01. Lab 1 | in progress (Lab 1 done) | 2026-11-28 | | about 1.5 h so far (video, diagrams, Lab 1) |
 | 2 | Note 02. SimuLearn replacement 02. Lab 2 | in progress (Lab 2 run, resources kept) | 2026-11-29 | | |
-| 3 | Lab 3 | not started | | | |
+| 3 | Lab 3 | in progress (parts A to C run, resources kept) | 2026-12-01 | | |
 | 4 | Note 04. Lab 4 | not started | | | |
 | 5 | Lab 5 dry run (135 min) | not started | | | |
 | 6 | Cheat sheet review, exam | not started | | | |
@@ -96,6 +96,13 @@ Newest first. One entry per session.
 - Cleanup verified: yes/no (what is left):
 - Next action:
 ```
+
+### 2026-12-01 17:00 to 17:40, Block 3
+- Did: started Lab 3 with profile `devKiquetal` in `us-east-1`. Deployed `SigV4Agent` (`AWS_IAM` authorizer) in the Lab 1 project. Parts A, B and C run. Parts D and E not run. Rows that need a JWT runtime (X-to-Y runtime, bearer to SigV4, SigV4 to JWT) not run.
+- Observed (real errors and status codes): invoke is authorized against the runtime ARN and `runtime-endpoint/DEFAULT`. The user-ID header needs `InvokeAgentRuntimeForUser`, and an explicit Deny blocks it while normal invoke works. A resource policy statement allows exactly one resource ARN. A Deny there blocks the admin too.
+- Fixed in notes or labs: Lab 3 tables and Part C results. The boto3 snippet in Part A needs the CLI instead (the local boto3 had no `bedrock-agentcore`).
+- Cleanup verified: not done. Running: runtime `SigV4Agent` with a resource policy, roles `LabCallerRole` and `LabCallerNone`, plus the Lab 2 resources.
+- Next action: Lab 3 parts D and E, then Lab 4.
 
 ### 2026-11-29 11:44 to 12:06, Block 2
 - Did: ran Lab 2 end to end with profile `devKiquetal` in `us-east-1`. Created workload identities `lab-agent-a` (Team=red) and `lab-agent-b` (Team=blue), roles `LabAgentRoleA` and `LabAgentRoleB`, and tested token fetches, the user-ID path, an explicit Deny, the tag condition and tagging permissions.
