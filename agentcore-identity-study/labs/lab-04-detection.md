@@ -38,9 +38,9 @@ Build these and trigger each one:
 
 | # | Detects | Mechanism | Threshold | Triggered how | Fired? |
 |---|---------|-----------|-----------|---------------|--------|
-| 1 | Token fetch failures | CloudWatch alarm on `AWS/Bedrock-AgentCore` `WorkloadAccessTokenFetchFailures`, Sum, 1 min | >= 1 | Role with no permission calls the token API | |
+| 1 | Token fetch failures | CloudWatch alarm on `AWS/Bedrock-AgentCore` `WorkloadAccessTokenFetchFailures`, Sum, 1 min | >= 1 | Role with no permission calls the token API | **Fired.** Alarm on `WorkloadIdentity`, `WorkloadIdentityDirectory` and `ExceptionType=AccessDeniedException` went to ALARM about 1 minute after 3 denied calls (datapoint Sum 3) |
 | 2 | Use of the user-ID path | CloudTrail logs metric filter or EventBridge rule on `GetWorkloadAccessTokenForUserId` (confirm event name) | >= 1 | Call it once | |
-| 3 | Workload identity created or deleted | Same | >= 1 | Create/delete one | |
+| 3 | Workload identity created or deleted | Same | >= 1 | Create/delete one | **Fired** through an EventBridge rule into a log group, a metric filter and an alarm. About 90 seconds after the trigger |
 | 4 | Denied invokes | Metric filter on `errorCode` containing `AccessDenied` for the AgentCore event source | >= 1 | Denied invoke from Lab 3 | |
 
 Metric filter example (adjust names after Part B):
@@ -55,6 +55,12 @@ aws cloudwatch put-metric-alarm --alarm-name lab-userid-token \
   --treat-missing-data notBreaching --region $REGION
 ```
 Add an SNS action only if you want mail. Keep `--treat-missing-data notBreaching` so the alarm stays OK when there are no events.
+
+### Observed in Parts A to C (2026-12-02)
+- Metrics already existed from the earlier labs. I enabled nothing.
+- The account already had a trail `management-events` with no CloudWatch Logs delivery. I did not change it. For CloudTrail-based alerts I used an EventBridge rule (`lab-agentcore-api-calls`, event pattern on `detail.eventSource`) with a log group target (`/lab/agentcore-events`, 1 day retention) and a log resource policy.
+- The identity create and delete events reached EventBridge. The `GetWorkloadAccessTokenForUserId` and denied token calls are in CloudTrail event history, but did not reach EventBridge in 11 minutes. So alarms 2 and 4 (user-ID path, denied calls) were **not built** this way. They need a trail that delivers to CloudWatch Logs.
+- Alarm 4 for denied token calls is partly covered by alarm 1 (the failure metric counts `AccessDeniedException`).
 
 ## Part D: Logs Insights
 Run the two query templates from note 04 against CloudTrail and `aws/spans`. Fix the field names to match what you see, and save the working queries in `cheatsheet.md`.

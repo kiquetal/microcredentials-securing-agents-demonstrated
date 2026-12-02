@@ -14,6 +14,8 @@ Namespace `AWS/Bedrock-AgentCore`:
 | `ResourceAccessTokenFetchSuccess` / `Failures` / `Throttles` | WorkloadIdentity, WorkloadIdentityDirectory, TokenVault, ProviderName, Type (+ ExceptionType on Failures) |
 | `ApiKeyFetchSuccess` / `Failures` / `Throttles` | WorkloadIdentity, WorkloadIdentityDirectory, TokenVault, ProviderName (+ ExceptionType on Failures) |
 
+**Observed in my account (2026-12-02):** the namespace also holds `InboundAuthorizationSuccess` and `InboundAuthorizationFailure` (dimensions `ResourceId`, and `ExceptionType` with values `InvalidInboundTokenException`, `UnauthorizedInboundTokenException`, `ForbiddenAccessInboundTokenException`). `WorkloadAccessTokenFetchFailures` had dimensions `WorkloadIdentity`, `WorkloadIdentityDirectory` and `ExceptionType` (`AccessDeniedException`, `ValidationException`), and no `Operation` dimension. IAM-denied token calls do increment it.
+
 Namespace `AWS/Usage`: `CallCount`, `ThrottleCount` (dimensions Service, Type, Class, Resource).
 
 **Spans and logs.** You must enable observability on the workload identity or credential provider resource.
@@ -28,13 +30,13 @@ Namespace `AWS/Usage`: `CallCount`, `ThrottleCount` (dimensions Service, Type, C
 ## Lab 4 discovery tasks (do these, record the answers here)
 | Question | Answer from your account |
 |----------|--------------------------|
-| Does `CreateWorkloadIdentity` appear in CloudTrail event history? Event source name? | |
-| Does `DeleteWorkloadIdentity`? | |
-| Does `TagResource` on a workload identity? | |
-| Does `InvokeAgentRuntime` appear? Management or data event? Does it include `runtimeUserId`? | |
-| Do `GetWorkloadAccessToken*` calls appear? | |
-| Is a data event resource type available in the trail's advanced event selectors? Which? | |
-| Which identity events does a denied call produce (`errorCode`)? | |
+| Does `CreateWorkloadIdentity` appear in CloudTrail event history? Event source name? | Yes. Event source `bedrock-agentcore.amazonaws.com`, `eventType` AwsApiCall, a management event. EventBridge also received it (`source` `aws.bedrock-agentcore`) |
+| Does `DeleteWorkloadIdentity`? | Yes, seen through the EventBridge rule. I did not look it up in event history |
+| Does `TagResource` on a workload identity? | Yes, 10 events including 5 with `errorCode` AccessDenied |
+| Does `InvokeAgentRuntime` appear? Management or data event? Does it include `runtimeUserId`? | **Zero events in event history**, although I invoked a runtime many times. So it is not a management event. Whether Runtime has a data event type is unconfirmed (the docs I read show only Gateway). `runtimeUserId` not checked |
+| Do `GetWorkloadAccessToken*` calls appear? | Yes in event history, as management events: plain, `ForUserId` and `ForJWT` (the JWT ones were made by Runtime). Also `GetResourceApiKey`. **They were not delivered to EventBridge** within 11 minutes, although the identity create and delete were |
+| Is a data event resource type available in the trail's advanced event selectors? Which? | Not checked. Docs show `AWS::BedrockAgentCore::Gateway` only. I did not change any trail |
+| Which identity events does a denied call produce (`errorCode`)? | `AccessDenied` for token, tagging and API key calls. `ValidationException` for the "linked to a service" call. `OperationAbortedException` appeared on some `PutResourcePolicy` calls |
 
 Find event names with:
 ```bash

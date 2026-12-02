@@ -13,7 +13,7 @@ Rules for entries: no tokens, secrets or real account IDs (use `111122223333`). 
 | 1 | Notes 00, 01, 03. SimuLearn replacement 01. Lab 1 | in progress (Lab 1 done) | 2026-11-28 | | about 1.5 h so far (video, diagrams, Lab 1) |
 | 2 | Note 02. SimuLearn replacement 02. Lab 2 | in progress (Lab 2 run, resources kept) | 2026-11-29 | | |
 | 3 | Lab 3 | in progress (parts A to C run, resources kept) | 2026-12-01 | | |
-| 4 | Note 04. Lab 4 | not started | | | |
+| 4 | Note 04. Lab 4 | in progress (alarms 1 and 3 fired, resources kept) | 2026-12-02 | | |
 | 5 | Lab 5 dry run (135 min) | not started | | | |
 | 6 | Cheat sheet review, exam | not started | | | |
 
@@ -58,8 +58,8 @@ Tick a step only after you ran it and saw the result.
 
 ### Lab 4: detection
 - [ ] Observability enabled on identity resources
-- [ ] CloudTrail discovery table filled in note 04
-- [ ] Four alarms built and each one fired
+- [x] CloudTrail discovery table filled in note 04
+- [ ] Four alarms built and each one fired (2 of 4 done and fired: token fetch failures and identity changes. The user-ID and denied-call alerts need a trail to CloudWatch Logs)
 - [ ] Cleanup done and verified
 
 ### Lab 5: timed dry run
@@ -79,7 +79,7 @@ Tick a step only after you ran it and saw the result.
 | 1 | Does a Cognito access token pass when `allowedAudience` is set? | Lab 1 test D | No. 401 "Claim 'aud' value mismatch with configuration." | [x] |
 | 2 | Exact status and body for each failed invoke (401 vs 403) | Lab 1, Lab 3 | JWT runtime done (Lab 1 table): 401 for missing token, bad signature, client, aud, scope. 403 for an unparseable token and an empty `Bearer `. SigV4 runtime still open (Lab 3) | [ ] |
 | 3 | Which AgentCore actions support `aws:ResourceTag`? | Lab 2, course 02 | `GetWorkloadAccessToken` on workload identities: yes. The directory ARN is authorized too and has no tag, so it needs its own unconditional statement. `TagResource` also checks both ARNs. Other actions not tested | [x] |
-| 4 | Which Identity calls appear in CloudTrail, and as which event type? | Lab 4 | | [ ] |
+| 4 | Which Identity calls appear in CloudTrail, and as which event type? | Lab 4 | In event history as management events: Create/Delete/TagResource, GetWorkloadAccessToken (plain, ForUserId, ForJWT), GetResourceApiKey, PutResourcePolicy, with `errorCode` on denials. `InvokeAgentRuntime`: zero events (not a management event). Data-plane Identity calls did not reach EventBridge in 11 minutes | [x] |
 | 5 | Can a runtime switch between SigV4 and JWT in place? | Lab 3 part E | | [ ] |
 | 6 | Exact CLI names for tagging workload identities and fetching a workload token | Lab 2 | `create-workload-identity --tags K=V,K=V`, `tag-resource --resource-arn --tags`, `list-tags-for-resource --resource-arn`, `aws bedrock-agentcore get-workload-access-token --workload-name` | [x] |
 | 7 | Why does the caller role also need `secretsmanager:GetSecretValue` for an API key provider, and does it depend on a managed vs referenced secret? | Lab 2 part E, docs | Observed: with all four ARNs allowed the call failed on `secretsmanager:GetSecretValue` for the provider's secret and worked once granted. Reason not confirmed | [ ] |
@@ -96,6 +96,13 @@ Newest first. One entry per session.
 - Cleanup verified: yes/no (what is left):
 - Next action:
 ```
+
+### 2026-12-02 17:10 to 17:35, Block 4
+- Did: Lab 4 discovery and two alarms with profile `devKiquetal` in `us-east-1`. Looked up CloudTrail events and metrics. Built `lab-token-fetch-denied` (CloudWatch alarm on the failure metric) and `lab-identity-changes` (EventBridge rule, log group, metric filter, alarm). Both fired.
+- Observed (real errors and status codes): see note 04 discovery table. Key points: data-plane Identity calls appear in event history as management events with `errorCode`; `InvokeAgentRuntime` does not appear; EventBridge received identity create and delete but not the token calls.
+- Fixed in notes or labs: note 04 discovery table and the metric list, Lab 4 results.
+- Cleanup verified: not done. Running: 2 alarms, 1 metric filter, log group `/lab/agentcore-events`, EventBridge rule `lab-agentcore-api-calls`, log resource policy `lab-events-to-logs`, plus the Lab 2 and Lab 3 resources.
+- Next action: decide on a trail to CloudWatch Logs for alarms 2 and 4, then the Lab 3 parts D and E.
 
 ### 2026-12-01 17:00 to 17:40, Block 3
 - Did: started Lab 3 with profile `devKiquetal` in `us-east-1`. Deployed `SigV4Agent` (`AWS_IAM` authorizer) in the Lab 1 project. Parts A, B and C run. Parts D and E not run. Rows that need a JWT runtime (X-to-Y runtime, bearer to SigV4, SigV4 to JWT) not run.
