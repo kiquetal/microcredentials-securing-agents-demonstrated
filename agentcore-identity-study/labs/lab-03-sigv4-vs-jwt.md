@@ -26,8 +26,8 @@ Reuse the project and Cognito pool from Lab 1 if you still have them. Rebuild th
 | Caller role with the scoped Allow | success | First attempt with an Allow on the runtime ARN only: `AccessDeniedException` on `.../runtime/<id>/runtime-endpoint/DEFAULT`. The call is authorized against the runtime ARN **and** the endpoint ARN. With both listed: 200 |
 | Caller with no `InvokeAgentRuntime` permission | AccessDenied | `AccessDeniedException`: not authorized to perform `bedrock-agentcore:InvokeAgentRuntime` on `.../runtime/<id>`, no identity-based policy allows it |
 | Caller allowed on runtime X, calling runtime Y | AccessDenied | |
-| Send a Cognito bearer token to the SigV4 runtime | rejected (record how) | |
-| Send a SigV4 signed request to the JWT runtime from Lab 1 | rejected (record how) | |
+| Send a Cognito bearer token to the SigV4 runtime | rejected (record how) | 403 `AccessDeniedException`: `Authorization method mismatch. The agent is configured for a different authorization method than what was used in your request... (OAuth or SigV4)` |
+| Send a SigV4 signed request to the JWT runtime from Lab 1 | rejected (record how) | The admin IAM user: the same `Authorization method mismatch`. A role with no policy for that runtime: denied by IAM first (`not authorized to perform InvokeAgentRuntime`). So IAM is checked first, then the authorizer type |
 | Same caller with the `X-Amzn-Bedrock-AgentCore-Runtime-User-Id` header but only `InvokeAgentRuntime` allowed | AccessDenied for `InvokeAgentRuntimeForUser` (verify) | Confirmed. CLI flag is `--runtime-user-id`. `AccessDeniedException` on `bedrock-agentcore:InvokeAgentRuntimeForUser`, no identity-based policy allows it. With that action added: 200 |
 | Add Deny `InvokeAgentRuntimeForUser` on `runtime/*` | still denied with header, normal invoke works | Header call denied "with an explicit deny" although the Allow was attached. Normal invoke still 200 |
 
@@ -70,8 +70,29 @@ On the JWT runtime from Lab 1, use more than client checking:
    - Get a new token. Does it contain `cognito:groups`? Test with and without membership.
 3. Record which combination of settings you used and what failed first.
 
+### Observed in Part D (2026-12-03)
+Custom claim rule in the authorizer (CLI 1.3.0 and the API accepted it as written):
+```json
+"customClaims":[{"inboundTokenClaimName":"cognito:groups","inboundTokenClaimValueType":"STRING_ARRAY",
+ "authorizingClaimMatchValue":{"claimMatchOperator":"CONTAINS","claimMatchValue":{"matchValueString":"agents"}}}]
+```
+| Token | Result |
+|---|---|
+| Issued before the user joined the group (no `cognito:groups` claim) | 401 `UnrecognizedClientException`, `Authorization denied` (same vague message as a wrong scope) |
+| The same old token after the user joined the group | still 401. Claims are fixed when the token is issued |
+| A new token after joining (`cognito:groups` = `agents`) | 200. The agent saw the claim name `cognito:groups` |
+
+So a Cognito access token does carry `cognito:groups` once the user is in a group, and a group change needs a **new token**.
+
 ## Part E: the "one authorizer type" rule
 Try to update the JWT runtime to IAM auth (or the reverse) using the update API or a redeploy. Record whether it is allowed in place, and what the docs say: "An AgentCore Runtime can support either IAM SigV4 or JWT Bearer Token based inbound auth, but not both simultaneously."
+
+### Observed in Part E (2026-12-03)
+Switching in place works in both directions (same ARN, stack `UPDATE_COMPLETE`), with two conditions I hit as errors:
+- **A resource policy blocks it.** `SigV4Agent` to JWT failed with: `Cannot modify authorizerConfiguration for agent because a resource policy is attached. Remove the resource policy before updating authorizerConfiguration, or create a new agent with the desired authorizerConfiguration.` After `delete-resource-policy`, the same change worked.
+- **The header allowlist is JWT-only.** JWT to IAM while keeping `requestHeaderAllowlist: [Authorization]` failed with: `Authorization header can be specified in requestHeaderAllowlist only when runtime is set up with customJwtAuthorizer for OAuth based authorization.` Removing both the authorizer configuration and the allowlist worked, and the runtime's `authorizerConfiguration` became null.
+- After a switch only the new method works: a bearer token to the former SigV4 runtime gave 200, and an admin SigV4 call to it gave `Authorization method mismatch`.
+- Exam point: removing only the authorizer config from the project left the old JWT authorizer in place. Set `authorizerType` and drop the config and the allowlist together.
 
 ## Cleanup checklist
 - [ ] Both runtimes deleted

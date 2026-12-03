@@ -12,7 +12,7 @@ Rules for entries: no tokens, secrets or real account IDs (use `111122223333`). 
 |-------|---------|--------|---------|----------|------------|
 | 1 | Notes 00, 01, 03. SimuLearn replacement 01. Lab 1 | in progress (Lab 1 done) | 2026-11-28 | | about 1.5 h so far (video, diagrams, Lab 1) |
 | 2 | Note 02. SimuLearn replacement 02. Lab 2 | in progress (Lab 2 run, resources kept) | 2026-11-29 | | |
-| 3 | Lab 3 | in progress (parts A to C run, resources kept) | 2026-12-01 | | |
+| 3 | Lab 3 | done (parts A to E run, resources kept) | 2026-12-01 | 2026-12-03 | |
 | 4 | Note 04. Lab 4 | in progress (alarms 1 and 3 fired, resources kept) | 2026-12-02 | | |
 | 5 | Lab 5 dry run (135 min) | not started | | | |
 | 6 | Cheat sheet review, exam | not started | | | |
@@ -80,7 +80,7 @@ Tick a step only after you ran it and saw the result.
 | 2 | Exact status and body for each failed invoke (401 vs 403) | Lab 1, Lab 3 | JWT runtime done (Lab 1 table): 401 for missing token, bad signature, client, aud, scope. 403 for an unparseable token and an empty `Bearer `. SigV4 runtime still open (Lab 3) | [ ] |
 | 3 | Which AgentCore actions support `aws:ResourceTag`? | Lab 2, course 02 | `GetWorkloadAccessToken` on workload identities: yes. The directory ARN is authorized too and has no tag, so it needs its own unconditional statement. `TagResource` also checks both ARNs. Other actions not tested | [x] |
 | 4 | Which Identity calls appear in CloudTrail, and as which event type? | Lab 4 | In event history as management events: Create/Delete/TagResource, GetWorkloadAccessToken (plain, ForUserId, ForJWT), GetResourceApiKey, PutResourcePolicy, with `errorCode` on denials. `InvokeAgentRuntime`: zero events (not a management event). Data-plane Identity calls did not reach EventBridge in 11 minutes | [x] |
-| 5 | Can a runtime switch between SigV4 and JWT in place? | Lab 3 part E | | [ ] |
+| 5 | Can a runtime switch between SigV4 and JWT in place? | Lab 3 part E | Yes, both directions, same ARN. Two blockers: an attached resource policy, and an `Authorization` header allowlist when moving to IAM | [x] |
 | 6 | Exact CLI names for tagging workload identities and fetching a workload token | Lab 2 | `create-workload-identity --tags K=V,K=V`, `tag-resource --resource-arn --tags`, `list-tags-for-resource --resource-arn`, `aws bedrock-agentcore get-workload-access-token --workload-name` | [x] |
 | 7 | Why does the caller role also need `secretsmanager:GetSecretValue` for an API key provider, and does it depend on a managed vs referenced secret? | Lab 2 part E, docs | Observed: with all four ARNs allowed the call failed on `secretsmanager:GetSecretValue` for the provider's secret and worked once granted. Reason not confirmed | [ ] |
 
@@ -96,6 +96,13 @@ Newest first. One entry per session.
 - Cleanup verified: yes/no (what is left):
 - Next action:
 ```
+
+### 2026-12-03 13:33 to 14:10, Block 3
+- Did: Lab 3 parts D and E with profile `devKiquetal` in `us-east-1`. Created a new lab pool, a group `agents`, a JWT runtime `OAuthAgent` with a custom claim rule, and tested tokens before and after group membership. Ran the cross-checks (bearer to SigV4, SigV4 to JWT). Switched runtimes between authorizer types in place.
+- Observed (real errors and status codes): token without the group claim 401 `Authorization denied`. The old token stays denied after joining the group. A new token with `cognito:groups` 200. Cross-method calls 403 `Authorization method mismatch`. A resource policy blocks changing `authorizerConfiguration`. The `Authorization` header allowlist works only with a JWT authorizer.
+- Fixed in notes or labs: Lab 3 tables, parts D and E.
+- Cleanup verified: not done. Running: runtimes `SigV4Agent` (now JWT) and `OAuthAgent` (now IAM), a Cognito pool `lab-user-pool`, roles `LabCallerRole` and `LabCallerNone`, Lab 2 resources, and the Lab 4 alarms, rule, log group and log resource policy.
+- Next action: Lab 5 dry run, then cleanup of everything.
 
 ### 2026-12-02 17:10 to 17:35, Block 4
 - Did: Lab 4 discovery and two alarms with profile `devKiquetal` in `us-east-1`. Looked up CloudTrail events and metrics. Built `lab-token-fetch-denied` (CloudWatch alarm on the failure metric) and `lab-identity-changes` (EventBridge rule, log group, metric filter, alarm). Both fired.
