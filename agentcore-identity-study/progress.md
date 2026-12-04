@@ -5,17 +5,17 @@ The lab coach agent reads this file at the start of every session and updates it
 Rules for entries: no tokens, secrets or real account IDs (use `111122223333`). Dates are `YYYY-MM-DD`.
 
 ## Next action
-**Lab 2 has been run and its resources are KEPT on purpose (workload identities `lab-agent-a` and `lab-agent-b`, IAM roles `LabAgentRoleA` and `LabAgentRoleB`, API key providers `lab-apikey-a` and `lab-apikey-b`). Do not delete them until the user says so. Then run the Lab 2 cleanup checklist. Next: run the three dashed checks from Lab 2 diagram 5, then the Lab 2 cleanup, then Lab 3 (objective 2). Still open: note 00, note 04 and `courses/01`.** (Agent: replace this line at the end of every session.)
+**All lab resources are deleted and verified (2026-12-04). The exam has been taken and the user reports the badge. Remaining work: the blog post (see `blog-notes.md`). Optional leftovers: notes 00 and 04, `courses/01` to `courses/05`, Lab 5 dry run (skipped), and the CloudWatch Transaction Search setting that the Lab 1 CLI enabled.** (Agent: replace this line at the end of every session.)
 
 ## Blocks
 | Block | Content | Status | Started | Finished | Time spent |
 |-------|---------|--------|---------|----------|------------|
-| 1 | Notes 00, 01, 03. SimuLearn replacement 01. Lab 1 | in progress (Lab 1 done) | 2026-11-28 | | about 1.5 h so far (video, diagrams, Lab 1) |
-| 2 | Note 02. SimuLearn replacement 02. Lab 2 | in progress (Lab 2 run, resources kept) | 2026-11-29 | | |
+| 1 | Notes 00, 01, 03. SimuLearn replacement 01. Lab 1 | done (note 00 and `courses/01` not done) | 2026-11-28 | 2026-11-28 | |
+| 2 | Note 02. SimuLearn replacement 02. Lab 2 | done (`courses/02` not done) | 2026-11-29 | 2026-12-04 | |
 | 3 | Lab 3 | done (parts A to E run, resources kept) | 2026-12-01 | 2026-12-03 | |
-| 4 | Note 04. Lab 4 | in progress (alarms 1 and 3 fired, resources kept) | 2026-12-02 | | |
-| 5 | Lab 5 dry run (135 min) | not started | | | |
-| 6 | Cheat sheet review, exam | not started | | | |
+| 4 | Note 04. Lab 4 | done (alarms 1 and 3 fired, 2 and 4 not built) | 2026-12-02 | 2026-12-04 | |
+| 5 | Lab 5 dry run (135 min) | skipped (not run before the exam) | | | |
+| 6 | Cheat sheet review, exam | exam taken, badge reported by the user (2026-12-04). Cheatsheet sections 1 to 4 not filled in | | 2026-12-04 | |
 
 Status values: `not started`, `in progress`, `done`, `needs redo`.
 
@@ -47,20 +47,20 @@ Tick a step only after you ran it and saw the result.
 - [x] Two workload identities created and tagged
 - [x] Token fetch tests recorded
 - [x] Tag condition tested, `aws:ResourceTag` support confirmed or refuted
-- [ ] Cleanup done and verified
+- [x] Cleanup done and verified (2026-12-04)
 
 ### Lab 3: SigV4 vs JWT
-- [ ] SigV4 runtime and scoped caller policy
-- [ ] Resource-based policy tested
-- [ ] Scoped JWT (scope and custom claim) tested
-- [ ] One authorizer type per runtime confirmed
-- [ ] Cleanup done and verified
+- [x] SigV4 runtime and scoped caller policy
+- [x] Resource-based policy tested
+- [x] Scoped JWT (scope and custom claim) tested
+- [x] One authorizer type per runtime confirmed
+- [x] Cleanup done and verified (2026-12-04)
 
 ### Lab 4: detection
 - [ ] Observability enabled on identity resources
 - [x] CloudTrail discovery table filled in note 04
 - [ ] Four alarms built and each one fired (2 of 4 done and fired: token fetch failures and identity changes. The user-ID and denied-call alerts need a trail to CloudWatch Logs)
-- [ ] Cleanup done and verified
+- [x] Cleanup done and verified (2026-12-04)
 
 ### Lab 5: timed dry run
 - [ ] Setup with seeded faults
@@ -96,6 +96,11 @@ Newest first. One entry per session.
 - Cleanup verified: yes/no (what is left):
 - Next action:
 ```
+
+### 2026-12-04 09:50 to 12:30, closing
+- Did: reading and answer sheets for practice challenges (no AWS queries during these, by the user's choice), then the exam. The user reports the badge. Ran the full cleanup afterwards with profile `devKiquetal` in `us-east-1`.
+- Cleanup verified: yes, by list calls. Deleted: runtimes `SigV4Agent` and `OAuthAgent` with their stack and execution role, the Cognito pool `lab-user-pool`, roles `LabAgentRoleA`, `LabAgentRoleB`, `LabCallerRole`, `LabCallerNone`, identities `lab-agent-a` and `lab-agent-b`, API key providers `lab-apikey-a` and `lab-apikey-b` (secrets gone), two alarms, the metric filter, the log group, the EventBridge rule and the log resource policy. Left in place on purpose: the older `CDKToolkit` stack, the other 5 Cognito pools, the `Lab2Redshift` and `Lab2Stack` roles and the trail `management-events` (none are from this study). Not reverted: the CloudWatch Transaction Search setting that the Lab 1 CLI enabled.
+- Next action: write the blog post from `blog-notes.md`.
 
 ### 2026-12-03 13:33 to 14:10, Block 3
 - Did: Lab 3 parts D and E with profile `devKiquetal` in `us-east-1`. Created a new lab pool, a group `agents`, a JWT runtime `OAuthAgent` with a custom claim rule, and tested tokens before and after group membership. Ran the cross-checks (bearer to SigV4, SigV4 to JWT). Switched runtimes between authorizer types in place.

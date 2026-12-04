@@ -95,7 +95,9 @@ Switching in place works in both directions (same ARN, stack `UPDATE_COMPLETE`),
 - Exam point: removing only the authorizer config from the project left the old JWT authorizer in place. Set `authorizerType` and drop the config and the allowlist together.
 
 ## Cleanup checklist
-- [ ] Both runtimes deleted
-- [ ] Cognito group, user, pool deleted
-- [ ] Test IAM roles and policies deleted
-- [ ] Resource-based policy removed (it goes away with the runtime, confirm)
+- [x] Both runtimes deleted
+- [x] Cognito group, user, pool deleted
+- [x] Test IAM roles and policies deleted
+- [x] Resource-based policy removed (it goes away with the runtime, confirm)
+
+All items run and verified with list calls on 2026-12-04. Resources that predate the labs were left in place.

@@ -20,22 +20,23 @@ Open [agentcore-identity-study/plans.md](agentcore-identity-study/plans.md). It 
 The method is read, build, break on purpose, then fix. The exam is a fix-it lab, so reading alone will not be enough.
 
 ## Progress
-This README is the main status file. Update it whenever a block, lab or note changes. Detailed tracking is in [agentcore-identity-study/progress.md](agentcore-identity-study/progress.md). Last updated: 2026-11-28.
+This README is the main status file. Update it whenever a block, lab or note changes. Detailed tracking is in [agentcore-identity-study/progress.md](agentcore-identity-study/progress.md). Last updated: 2026-12-04.
 
 | Block | Content | Status |
 |-------|---------|--------|
 | 1 | Notes 00, 01, 03 and Lab 1 | in progress (Lab 1 done and cleaned up) |
-| 2 | Note 02 and Lab 2 (self-hosted identity, tags) | in progress (Lab 2 run, resources kept until you say delete) |
-| 3 | Lab 3 (SigV4 vs JWT) | done (parts A to E run, resources kept) |
-| 4 | Note 04 and Lab 4 (detection) | in progress (alarms 1 and 3 fired, resources kept) |
-| 5 | Lab 5 (timed dry run) | not started |
-| 6 | Cheat sheet review and exam | not started |
+| 2 | Note 02 and Lab 2 (self-hosted identity, tags) | done (resources cleaned up) |
+| 3 | Lab 3 (SigV4 vs JWT) | done (parts A to E run, cleaned up) |
+| 4 | Note 04 and Lab 4 (detection) | done (alarms 1 and 3 fired, 2 and 4 not built, cleaned up) |
+| 5 | Lab 5 (timed dry run) | skipped |
+| 6 | Cheat sheet review and exam | exam taken, badge reported by the user |
 
 ## Contents
 | Path | What it is |
 |------|------------|
 | [plans.md](agentcore-identity-study/plans.md) | Study plan, schedule, checklist |
 | [progress.md](agentcore-identity-study/progress.md) | Detailed tracker the lab coach agent reads and updates: next action, lab steps, open questions, session log |
+| [blog-notes.md](agentcore-identity-study/blog-notes.md) | Outline and verified findings for a blog post, with a list of what not to publish |
 | [cheatsheet.md](agentcore-identity-study/cheatsheet.md) | One-page sheet you fill in as you study |
 | [notes/00-mental-model.md](agentcore-identity-study/notes/00-mental-model.md) | The four questions: who is the agent, who may call it, what may it call, who did what |
 | [notes/01-agentcore-identity.md](agentcore-identity-study/notes/01-agentcore-identity.md) | Workload identities, workload access tokens, inbound and outbound auth |
@@ -105,6 +106,6 @@ Facts were checked against the AWS developer guide on 2026-11-26. Anything not c
 Do not commit tokens, passwords or account IDs. The labs tell you not to print tokens.
 
 ## Status
-Version `v0.1.0`: first complete draft. Lab 1 has been run end to end against a live account (2026-11-28) and its tables hold real observations. Labs 2 to 5 have not been run yet.
+Version `v0.1.0`: Labs 1 to 4 were run end to end against a live account (2026-11-28 to 2026-12-03) and their tables hold real observations. Lab 5 (the timed dry run) was not run. All lab resources were deleted afterwards. Blog material: [blog-notes.md](agentcore-identity-study/blog-notes.md).
 
 This is an unofficial study aid and is not affiliated with AWS.

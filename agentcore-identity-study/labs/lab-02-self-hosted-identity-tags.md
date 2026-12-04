@@ -183,8 +183,10 @@ Diagram: [4 the four ARNs](../diagrams/lab-02-4-four-arns.png).
 Counts to remember: a token call checks **2 ARNs** (directory, identity, with the tag match on the identity). An API key call checks **4 ARNs** (provider, identity, directory, vault) **plus** the secret read. An explicit Deny beats any Allow.
 
 ## Cleanup checklist
-- [ ] Delete the inline policies on both roles first (`list-role-policies`), then the roles `LabAgentRoleA` and `LabAgentRoleB`
-- [ ] `aws bedrock-agentcore-control delete-workload-identity --name lab-agent-a` and `lab-agent-b`
-- [ ] Delete both API key providers (`aws bedrock-agentcore-control delete-api-key-credential-provider --name lab-apikey-a`, same for `lab-apikey-b`; check `help` for the exact name). This should also remove their Secrets Manager secrets: verify with `aws secretsmanager list-secrets`
-- [ ] Delete `LabAgentRoleA` and `LabAgentRoleB` and their policies
-- [ ] `list-workload-identities` shows none of the lab names
+- [x] Delete the inline policies on both roles first (`list-role-policies`), then the roles `LabAgentRoleA` and `LabAgentRoleB`
+- [x] `aws bedrock-agentcore-control delete-workload-identity --name lab-agent-a` and `lab-agent-b`
+- [x] Delete both API key providers (`aws bedrock-agentcore-control delete-api-key-credential-provider --name lab-apikey-a`, same for `lab-apikey-b`; check `help` for the exact name). This should also remove their Secrets Manager secrets: verify with `aws secretsmanager list-secrets`
+- [x] Delete `LabAgentRoleA` and `LabAgentRoleB` and their policies
+- [x] `list-workload-identities` shows none of the lab names
+
+All items run and verified with list calls on 2026-12-04. Resources that predate the labs were left in place.

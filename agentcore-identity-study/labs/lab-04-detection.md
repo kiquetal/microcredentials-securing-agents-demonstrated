@@ -71,7 +71,9 @@ Run the two query templates from note 04 against CloudTrail and `aws/spans`. Fix
 3. What is the fastest way to answer "which principal fetched a token for which user ID in the last hour"?
 
 ## Cleanup checklist
-- [ ] Delete alarms and metric filters
-- [ ] Stop or delete the trail if you created it for this lab (keep data events off to avoid cost)
-- [ ] Delete the CloudWatch log group and the S3 bucket if only used here
-- [ ] Disable observability settings you changed
+- [x] Delete alarms and metric filters
+- [x] Stop or delete the trail if you created it for this lab (keep data events off to avoid cost)
+- [x] Delete the CloudWatch log group and the S3 bucket if only used here
+- [x] Disable observability settings you changed
+
+All items run and verified with list calls on 2026-12-04. Resources that predate the labs were left in place.

@@ -87,7 +87,7 @@ Detailed tracking (lab steps, open questions, session log) lives in [progress.md
 - [ ] Block 4: note 04 read. Lab 4 done and cleaned up.
 - [ ] Block 5: Lab 5 dry run finished within 135 minutes.
 - [ ] `cheatsheet.md` filled in.
-- [ ] Exam taken.
+- [x] Exam taken (reported by the user, 2026-12-04).
 
 ## Files
 - [cheatsheet.md](cheatsheet.md)
